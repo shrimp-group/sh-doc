@@ -55,6 +55,7 @@ export default withMermaid({
           {text: '报表服务', link: '/micro/micro-report/'},
           {text: '关联检查', link: '/micro/micro-rmcheck'},
           {text: '序列服务', link: '/micro/micro-seq/'},
+          {text: '短网址', link: '/micro/micro-shorturl/'},
           {text: '微信公众号', link: '/micro/micro-wxmp'},
         ]
       },
@@ -302,6 +303,18 @@ export default withMermaid({
             {text: '设计思路', link: '/micro/micro-seq/design'},
             {text: '功能集成', link: '/micro/micro-seq/integration'},
             {text: '使用指南', link: '/micro/micro-seq/usage'},
+          ]
+        },
+      ],
+      '/micro/micro-shorturl/': [
+        {
+          text: '短网址',
+          items: [
+            {text: '概述', link: '/micro/micro-shorturl/'},
+            {text: '设计思路', link: '/micro/micro-shorturl/design'},
+            {text: '功能集成', link: '/micro/micro-shorturl/integration'},
+            {text: '后端使用', link: '/micro/micro-shorturl/backend-usage'},
+            {text: '管理端使用', link: '/micro/micro-shorturl/frontend-usage'},
           ]
         },
       ],
