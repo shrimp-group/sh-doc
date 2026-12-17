@@ -2,7 +2,7 @@
 
 Micro-Dag 提供流程与版本、元能力（handler 列表与表达式试算）、实例与节点干预四组 REST 接口，前缀统一为 `/micro-dag`，路径以 `rest/Route.java` 常量为准。所有接口返回 `R<T>` 统一响应结构（`code`/`msg`/`data`/`requestTime`，成功 `code=200`）。
 
-- 流程与版本：POST /process/create 新建流程（主表 + v0 草稿）→ version/update 编辑草稿 → version/publish 发布（版本递增，实例锁定版本）；已发布版本不可编辑，变更以最新已发布版本为底稿 version/create 建新草稿
+- 流程与版本：POST /process/create 新建流程（主表 + 首发草稿 v1，返回 id/versionId/dagCode）→ version/update 编辑草稿 → version/publish 发布（仅翻转状态，实例锁定发起时的版本）；已发布版本不可编辑，变更以最新已发布版本为底稿 version/create 建新草稿（草稿版本号 = 最后已发布版本 + 1）
 - 实例七态节点状态：PENDING / RUNNING / SUCCESS / FAILED / RETRYING / SKIPPED / MANUAL_STOPPED
 - 实例五态：RUNNING / SUCCESS / FAILED / STOPPED / TERMINATED
 
@@ -13,15 +13,15 @@ Micro-Dag 提供流程与版本、元能力（handler 列表与表达式试算�
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | /micro-dag/process/page | 流程分页（含版本状态聚合：EDITING/PUBLISHED、draftId、latestVersion、latestPublishedId） |
-| POST | /micro-dag/process/create | 新建流程（后端生成 dagCode，创建 v0 草稿，返回 id 与 dagCode） |
+| POST | /micro-dag/process/create | 新建流程（后端生成 dagCode，创建首发草稿 v1，返回 id/versionId/dagCode） |
 
 ### 流程版本
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| POST | /micro-dag/process/version/create | 基于已有流程创建草稿（草稿 dagVersion=0，返回草稿版本 id） |
+| POST | /micro-dag/process/version/create | 基于已有流程创建草稿（草稿版本号 = 最后已发布版本 + 1，返回草稿版本 id） |
 | POST | /micro-dag/process/version/update | 保存草稿（节点/边全量覆盖，同步主表名称） |
-| POST | /micro-dag/process/version/publish | 发布版本（全量校验 + 版本递增，返回发布版本号） |
+| POST | /micro-dag/process/version/publish | 发布版本（全量校验后翻转状态，返回发布版本号） |
 | GET | /micro-dag/process/version/detail | 版本详情（元信息 + 节点/边，dagName 取主表当前名称） |
 | GET | /micro-dag/process/version/list | 历史版本列表（按 dagVersion 倒序） |
 
@@ -36,11 +36,11 @@ Micro-Dag 提供流程与版本、元能力（handler 列表与表达式试算�
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| POST | /micro-dag/instance/launch | 发起实例（锁定最新 PUBLISHED 版本，返回实例 id） |
+| POST | /micro-dag/instance/launch | 发起实例（锁定最新 PUBLISHED 版本，返回实例 id；提交后自动广播调度唤醒，首节点秒级领取） |
 | GET | /micro-dag/instance/page | 实例分页查询 |
 | GET | /micro-dag/instance/detail | 实例详情（实例 + 节点状态 + 边 + 上下文 + 节点输出） |
 | POST | /micro-dag/instance/terminate | 终止实例（仅 RUNNING/FAILED，运行中节点走中断流程） |
-| POST | /micro-dag/instance/rerun-from | 从指定节点重跑（目标节点及全部下游重置，上游成功节点保留） |
+| POST | /micro-dag/instance/rerun-from | 从指定节点重跑（目标节点及全部下游重置，上游成功节点保留；body 可选 instanceParamsJson，非空时同步 bizParamsJson 与 contextJson） |
 
 ### 节点干预
 
@@ -51,11 +51,11 @@ Micro-Dag 提供流程与版本、元能力（handler 列表与表达式试算�
 | POST | /micro-dag/node/params | 节点改参（非运行态，重跑时生效） |
 | POST | /micro-dag/node/skip | 跳过节点（非运行态，触发下游就绪计算） |
 | POST | /micro-dag/node/reset | 重置节点为 PENDING（非运行态，不自动触发调度） |
-| POST | /micro-dag/node/rerun | 重跑单节点（reset + 清理钩子判定 + 实例回 RUNNING） |
+| POST | /micro-dag/node/rerun | 重跑单节点（JSON 体；reset + 清理钩子判定 + 实例回 RUNNING，body 可选 inputParamsJson，非空时重设节点参数） |
 
 ## 流程与版本管理
 
-典型流程：`process/create` 新建流程（一次提交 dagName+nodes+edges，主表生成 `dag_` 前缀编码并创建 v0 草稿）→ `version/update` 迭代草稿 → `version/publish` 发布；已发布版本不可编辑，变更时以最新已发布版本为底稿调 `version/create` 建新草稿。
+典型流程：`process/create` 新建流程（一次提交 dagName+nodes+edges，主表生成 `dag_` 前缀编码并创建首发草稿 v1）→ `version/update` 迭代草稿 → `version/publish` 发布；已发布版本不可编辑，变更时以最新已发布版本为底稿调 `version/create` 建新草稿（草稿版本号 = 最后已发布版本 + 1，发布仅翻转状态，全程无 0 版本）。
 
 ### 新建流程
 
@@ -93,10 +93,12 @@ Content-Type: application/json
 {
   "code": 200,
   "msg": "Success",
-  "data": { "id": 1, "dagCode": "dag_8FJ2K3M4Q5" },
+  "data": { "id": 1, "versionId": 1, "dagCode": "dag_8FJ2K3M4Q5" },
   "requestTime": "2026-11-20 10:00:00"
 }
 ```
+
+`data` 返回 `id`（流程主表 id）、`versionId`（首发草稿版本 id，发布与保存按版本 id 定位）、`dagCode`（后端生成的流程编码）。
 
 ### 编辑与发布
 
@@ -109,7 +111,7 @@ Content-Type: application/json
 { "id": 2, "dagName": "订单数据处理", "nodes": [...], "edges": [...] }
 ```
 
-`version/publish` 仅 DRAFT 可发布，发布时执行全量校验并要求存在起始节点（无上游的节点），版本号取该 dagCode 历史最大版本 + 1，节点/边行先删后按新版本重挂：
+`version/publish` 仅 DRAFT 可发布。发布版本号在草稿创建时已定（首发 v1，后续 = 最后已发布版本 + 1），发布仅执行全量校验后翻转状态并重挂节点/边行（兼容存量 v0 草稿发布时自动升为正确版本号）；校验与保存共用：恰 1 个 START（唯一入口，全图仅其入度为 0）与 1 个 END（唯一汇点，全图仅其出度为 0），另含 handler 注册、环检测、参数 schema 等校验。状态翻转走乐观锁更新，并发发布时后到者影响 0 行显式拒绝（"版本正在被其他操作处理，请刷新后重试"）：
 
 ```http
 POST /micro-dag/process/version/publish?id=1
@@ -139,7 +141,7 @@ GET /micro-dag/process/version/detail?id=1
 GET /micro-dag/process/version/list?dagCode=dag_8FJ2K3M4Q5
 ```
 
-返回历史版本列表 `ProcessVersionResp`（id/dagCode/dagVersion/status/updateTime，按 dagVersion 倒序，草稿 dagVersion=0 显示在前）。
+返回历史版本列表 `ProcessVersionResp`（id/dagCode/dagVersion/status/updateTime，按 dagVersion 倒序，草稿版本号最大显示在最前）；草稿 `dagVersion` 为未来发布版本号 vN（N = 最后已发布版本 + 1），已发布版本为发布时的 vN。
 
 ## 发起实例
 
@@ -165,6 +167,8 @@ Content-Type: application/json
 ```
 
 `data` 为实例 id（Long）；实例流水号 instanceCode 由后端生成（`INST` 前缀），可通过 `/instance/page?dagCode=...&traceCode=...` 查询。
+
+**发起即调度**：launch 事务提交后自动广播调度唤醒，首节点秒级领取，无需等待轮询周期（广播失败仅告警，由调度轮询兜底）。
 
 **分支快照**：launch 时引擎自动将 BRANCH 节点的 CONDITION 出边快照进该节点入参（key=目标节点编码，value=whenExpr），供 system-branch 求值与实例明细展示；快照在定义 params 与发起 params 之后合并，发起参数不可覆盖分支快照键。
 
@@ -238,7 +242,7 @@ Content-Type: application/json
 
 ## 节点干预
 
-单节点查询（含执行记录时间线，事件含 CLAIM/SUCCESS/FAIL/TIMEOUT/INTERRUPT/RETRY_SCHEDULED/LEASE_RECLAIM/SKIP/RESET/CLEANUP/NODE_LOG）：
+单节点查询（含执行记录时间线，事件枚举共 12 个：CLAIM/SUCCESS/FAIL/NOT_READY/TIMEOUT/INTERRUPT/RETRY_SCHEDULED/LEASE_RECLAIM/SKIP/RESET/CLEANUP/NODE_LOG；其中 NOT_READY 未就绪为 handler 声明前置未满足，复用失败重试链路，attempt 耗尽转 FAILED）：
 
 ```http
 GET /micro-dag/node/detail?instanceCode=INST17636089201234&nodeCode=fetch
@@ -252,10 +256,10 @@ GET /micro-dag/node/detail?instanceCode=INST17636089201234&nodeCode=fetch
 | params | `POST /node/params`（JSON 体） | 非 RUNNING | 修改节点入参 inputParamsJson，重跑时生效 |
 | skip | `POST /node/skip`（JSON 体） | 非 RUNNING | 置 SKIPPED + skipReason（缺省"人工跳过"），触发下游就绪计算 |
 | reset | `POST /node/reset`（JSON 体） | 非 RUNNING | 重置为 PENDING，清除输出/异常/重试时间/跳过原因；`clearParams=true` 时同时清除节点参数；不自动触发调度 |
-| rerun | `POST /node/rerun?instanceCode=..&nodeCode=..` | 非 RUNNING | 单节点重跑：reset + 清理钩子判定（attempt>0 先调 cleanup）+ 实例回 RUNNING 并唤醒调度 |
-| rerun-from | `POST /instance/rerun-from?instanceCode=..&nodeCode=..` | 实例非 RUNNING | 从指定节点重跑：目标节点及全部下游重置，上游 SUCCESS 节点保留，实例回 RUNNING |
+| rerun | `POST /node/rerun`（JSON 体，见下方 NodeInterveneReq） | 非 RUNNING | 单节点重跑：body 可选 inputParamsJson（非空时重设节点参数）+ reset + 清理钩子判定（attempt>0 先调 cleanup）+ 实例回 RUNNING 并唤醒调度 |
+| rerun-from | `POST /instance/rerun-from`（JSON 体） | 实例非 RUNNING | 从指定节点重跑：目标节点及全部下游重置，上游 SUCCESS 节点保留，实例回 RUNNING；body 可选 instanceParamsJson（非空时同步 bizParamsJson 与 contextJson） |
 
-改参、跳过、重置使用统一的 JSON 请求体（NodeInterveneReq）：
+改参、跳过、重置、重跑使用统一的 JSON 请求体（NodeInterveneReq，rerun 重跑时 `inputParamsJson` 非空则重设节点参数）：
 
 ```http
 POST /micro-dag/node/params
@@ -276,14 +280,24 @@ Content-Type: application/json
 |------|------|
 | instanceCode / nodeCode | 实例流水号与节点编码，必填 |
 | skipReason | 跳过原因（skip 时使用，缺省"人工跳过"） |
-| inputParamsJson | 节点参数 JSON 字符串（params 时使用） |
+| inputParamsJson | 节点参数 JSON 字符串（params 改参与 rerun 重跑时使用，rerun 非空时重设节点参数） |
 | clearParams | 重置时是否清除节点参数（reset 时使用，默认 false） |
+
+从指定节点重跑（可选重设实例参数，非空时同步 `bizParamsJson` 与 `contextJson`）：
+
+```http
+POST /micro-dag/instance/rerun-from
+Content-Type: application/json
+
+{ "instanceCode": "INST17636089201234", "nodeCode": "fetch", "instanceParamsJson": "{\"orderNo\": \"SO-1002\", \"channel\": \"api\"}" }
+```
 
 ## 注意事项
 
 1. **乐观锁 version**：实体更新基于 id + version 的 CAS（节点领取、状态推进、人工干预均如此），冲突方自动失败重试；定义/实例编辑接口由后端加载实体后回写，无需调用方传递 version
 2. **统一响应结构**：所有接口返回 `R<T>`（code/msg/data/requestTime），成功 `code=200`；业务校验失败抛 ValidationException，`msg` 携带中文错误明细
 3. **幂等**：traceCode 全局唯一校验在 launch 时执行；表达式与调度推进汇合于 DB CAS，重复回调天然幂等
-4. **重试语义**：节点失败且 attempt ≤ maxRetry 进入 RETRYING，按 intervalSec + backoff（FIXED/EXPONENTIAL）计算 next_retry_time，到期由调度提升；超出重试次数置 FAILED 并联动实例 FAILED
-5. **级联跳过**：分支条件不满足的下游节点置 SKIPPED；仅当上游全部为确定性不满足（FAILED/MANUAL_STOPPED/链式 SKIPPED/条件求值 false）时级联，上游未定状态（PENDING/RUNNING/RETRYING）不参与跳过
+4. **重试语义**：节点失败（含 NOT_READY 未就绪）且 attempt ≤ maxRetry 进入 RETRYING，按 intervalSec + backoff（FIXED/EXPONENTIAL）计算 next_retry_time，到期由调度提升；超出重试次数置 FAILED（实例状态见下条失败等待）
+5. **级联跳过**：分支条件不满足的下游节点置 SKIPPED；确定性不满足仅两类（SUCCESS 上游条件求值 false、链式 SKIPPED），全部入边确定性不满足时才级联跳过；上游 FAILED/MANUAL_STOPPED/PENDING/RUNNING/RETRYING 属未定状态，下游保持 PENDING 等待不跳过
 6. **草稿唯一**：唯一索引 uk_code_version 保证同一流程至多一个编辑中草稿，并发创建草稿时后抛 ValidationException（已有编辑中草稿，请刷新列表）
+7. **失败等待**：节点 FAILED/MANUAL_STOPPED 后下游保持 PENDING 等待，实例在无在途节点（RUNNING/RETRYING）时置 FAILED；人工 rerun / rerun-from 恢复后下游继续推进

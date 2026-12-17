@@ -1,16 +1,19 @@
 # 业务编排引擎
 
-Micro-Dag 是嵌入式轻量分布式 DAG 编排引擎，基于 Spring Boot 实现，随宿主应用启动，无独立 server。提供流程与版本管理（草稿/发布两态、发布递增版本、历史版本查看）、实例发起、分布式对等调度（CAS 领取 + 租约故障转移）、失败自动重试、人工干预治理等编排全生命周期能力，业务方只需实现 `NodeHandler` 并注册为 Spring Bean 即可被编排引用。Maven 坐标为 `com.wkclz.microapp:micro-dag`，配套前端图形编排工作台 `sh-dag-ui`（基于 AntV X6 画布的图形化设计器与实例监控视图）。
+Micro-Dag 是嵌入式轻量分布式 DAG 编排引擎，基于 Spring Boot 实现，随宿主应用启动，无独立 server。提供流程与版本管理（草稿/发布两态、历史版本查看）、实例发起、分布式对等调度（CAS 领取 + 租约故障转移）、失败自动重试、人工干预治理等编排全生命周期能力，业务方只需实现 `NodeHandler` 并注册为 Spring Bean 即可被编排引用。Maven 坐标为 `com.wkclz.microapp:micro-dag`，配套前端图形编排工作台 `sh-dag-ui`（基于 AntV X6 画布的图形化设计器与实例监控视图）。
 
 ## 功能特性
 
-- **流程与版本管理**：流程（dag_process）与版本（dag_process_version）两级模型，草稿固定 dagVersion=0、发布时递增为历史最大版本+1 并重挂节点/边，执行结构校验（含 Kahn 环检测），实例锁定 PUBLISHED 版本运行，同一流程至多一个编辑中草稿，历史版本只读回看
+- **流程与版本管理**：流程（dag_process）与版本（dag_process_version）两级模型，首发草稿即 v1、后续草稿版本 = 最后已发布版本 + 1，发布仅翻转状态并重挂节点/边（版本行乐观锁占位，影响 0 行显式拒绝防并发冲突），入口/汇点约束（恰 1 个 START 与 1 个 END，START 唯一入口、END 唯一汇点）由保存与发布共用校验，执行结构校验（含 Kahn 环检测），实例锁定 PUBLISHED 版本运行，同一流程至多一个编辑中草稿，历史版本只读回看
 - **分布式对等调度**：多实例对等竞争，DB 乐观锁 CAS 领取防重复执行，租约（lease）机制实现节点故障自动转移，无需中心调度器
+- **发起即调度**：launch 事务提交后广播调度唤醒，首节点秒级领取，不必等轮询周期（发布失败降级告警由轮询兜底）
 - **失败自动重试**：节点级最大重试次数与间隔配置，支持 FIXED 固定间隔与 EXPONENTIAL 指数退避两种策略，到期由调度自动提升
+- **未就绪语义**：handler 返回 `NodeResult.notReady()` 表示前置未满足，派发 NOT_READY 事件并复用失败重试链路（FIXED/EXPONENTIAL 退避），attempt 耗尽转 FAILED
 - **人工干预治理**：中断（协作式，跨机广播）、改参、跳过、重置、节点重跑、从指定节点重跑、实例终止等全套治理操作，操作留痕于执行记录
-- **分支表达式引擎**：自研无第三方依赖的条件表达式求值（`${ctx.*}` / `${out.<node>.*}` 占位符 + 比较 + and/or），不满足的下游节点级联 SKIPPED
+- **执行耗时展示**：实例详情按节点计算最后一次执行耗时（lastCostMs，最后一次 CLAIM 至该次终态事件的时间差），画布节点与详情气泡展示，RUNNING 节点持续累计
+- **分支表达式引擎**：自研无第三方依赖的条件表达式求值（`${ctx.*}` / `${out.<node>.*}` 占位符 + 比较 + and/or），条件不满足的下游节点级联 SKIPPED；上游失败（FAILED/MANUAL_STOPPED）属未定状态，下游保持 PENDING 等待人工恢复
 - **系统节点**：内置开始（system-start）/ 结束（system-end）/ 分支（system-branch）/ 定时器（system-timer）四类系统 handler，永久生效；存量免 handler 特殊节点兼容直达成功
-- **开始节点时间驱动**：START 节点配置 cron 后到点自动发起实例，traceCode 以触发时间做幂等键，Redis 锁防集群竞争
+- **开始节点时间驱动**：START 节点配置 cron 后事件驱动精确调度到点自动发起实例（单线程 executor 按槽位 one-shot 调度，毫秒级误差），发布即广播刷新触发状态，低频兜底校对防事件丢失；traceCode 以触发槽位做幂等键，Redis 锁防集群竞争
 - **过程日志**：handler 内 `ctx.log()` 上报执行过程日志，内存缓冲 + 定时落库 NODE_LOG 事件，超限自动截断，实例详情可查看执行时间线
 - **节点参数 schema**：handler 代码内声明参数定义（NodeParamDef），设计器按定义渲染表单（表单/JSON 双模式），保存与发布时按定义校验
 
@@ -25,7 +28,7 @@ Micro-Dag 是嵌入式轻量分布式 DAG 编排引擎，基于 Spring Boot 实�
 
 - Java 25 / Spring Boot 4.x
 - MyBatis（七张 `dag_` 前缀表，乐观锁 + 逻辑删除）
-- Redis（Pub/Sub 调度唤醒与中断广播、分布式锁防触发竞争）
+- Redis（Pub/Sub 调度唤醒、中断与触发器刷新广播、分布式锁防触发竞争）
 - GraalJS（demo 脚本节点依赖，optional，可选）
 - AntV X6（前端编排画布，sh-dag-ui 独立工程）
 
