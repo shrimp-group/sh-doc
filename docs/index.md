@@ -15,13 +15,10 @@ hero:
       link: /backend-framework
     - text: 权限
       theme: alt
-      link: /auth
+      link: /iam
     - text: 代码生成
       theme: alt
-      link: /generator
-    - text: 接口平台
-      theme: alt
-      link: /api
+      link: /archive/generator
     - text: 商城
       theme: alt
       link: /mall
