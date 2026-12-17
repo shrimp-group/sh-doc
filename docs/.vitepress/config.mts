@@ -35,7 +35,6 @@ export default withMermaid({
       {text: '后端框架', link: '/backend-framework/'},
       {text: '前端框架', link: '/frontend-framework/'},
       {text: '权限', link: '/iam/'},
-      {text: '代码生成', link: '/generator/'},
       {
         text: '微模块',
         items: [
@@ -47,7 +46,6 @@ export default withMermaid({
           {text: '表单服务', link: '/micro/micro-form'},
           {text: '函数服务', link: '/micro/micro-fun'},
           {text: 'K8s服务', link: '/micro/micro-k8s'},
-          {text: '规则引擎', link: '/micro/micro-liteflow'},
           {text: '脱敏服务', link: '/micro/micro-mask/'},
           {text: '消息服务', link: '/micro/micro-msg'},
           {text: '支付服务', link: '/micro/micro-pay'},
@@ -61,6 +59,13 @@ export default withMermaid({
       },
       {text: '商城', link: '/mall/'},
       {text: '小程序', link: '/miniapp/'},
+      {
+        text: '归档',
+        items: [
+          {text: '代码生成', link: '/archive/generator/'},
+          {text: '规则引擎（LiteFlow）', link: '/archive/micro-liteflow'},
+        ]
+      },
       {
         text: '关于',
         items: [
@@ -146,23 +151,6 @@ export default withMermaid({
         }
       ],
 
-      // 代码生成 - 每个页面独立 sidebar
-      '/generator/': [
-        {
-          text: '代码生成',
-          items: [
-            {text: '概述', link: '/generator/'},
-            {text: '数据源维护', link: '/generator/datasource'},
-            {text: '模板维护', link: '/generator/template'},
-            {text: '项目维护', link: '/generator/project'},
-            {text: '项目接入及使用方法', link: '/generator/usage'},
-            {text: '客户端', link: '/generator/generator-client'},
-            {text: '服务端', link: '/generator/generator-server'},
-            {text: '服务启动器', link: '/generator/generator-server-starter'},
-            {text: '生成器界面', link: '/generator/generator-ui'}
-          ]
-        },
-      ],
       // 微模块 - 每个页面独立 sidebar
       '/micro/': [
         {
@@ -236,12 +224,6 @@ export default withMermaid({
         {
           text: '微模块',
           items: [{text: 'K8s 服务', link: '/micro/micro-k8s'}]
-        },
-      ],
-      '/micro/micro-liteflow': [
-        {
-          text: '微模块',
-          items: [{text: '规则引擎', link: '/micro/micro-liteflow'}]
         },
       ],
       '/micro/micro-mask/': [
@@ -347,6 +329,30 @@ export default withMermaid({
             {text: '订单模块', link: '/mall/oms'},
             {text: '管理端前端', link: '/mall/pms-ui'}
           ]
+        },
+      ],
+
+      // 归档 - 每个页面独立 sidebar
+      '/archive/generator/': [
+        {
+          text: '代码生成',
+          items: [
+            {text: '概述', link: '/archive/generator/'},
+            {text: '数据源维护', link: '/archive/generator/datasource'},
+            {text: '模板维护', link: '/archive/generator/template'},
+            {text: '项目维护', link: '/archive/generator/project'},
+            {text: '项目接入及使用方法', link: '/archive/generator/usage'},
+            {text: '客户端', link: '/archive/generator/generator-client'},
+            {text: '服务端', link: '/archive/generator/generator-server'},
+            {text: '服务启动器', link: '/archive/generator/generator-server-starter'},
+            {text: '生成器界面', link: '/archive/generator/generator-ui'}
+          ]
+        },
+      ],
+      '/archive/micro-liteflow': [
+        {
+          text: '归档',
+          items: [{text: '规则引擎（LiteFlow）', link: '/archive/micro-liteflow'}]
         },
       ],
     },
