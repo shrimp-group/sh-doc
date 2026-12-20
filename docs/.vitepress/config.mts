@@ -109,7 +109,6 @@ export default withMermaid({
             {text: 'Tool 工具模块', link: '/backend-framework/tool'},
             {text: 'Core 核心模块', link: '/backend-framework/core'},
             {text: 'ORM 持久框架', link: '/backend-framework/orm'},
-            {text: 'DynamicDB 动态数据源', link: '/backend-framework/dynamicdb'},
             {text: 'Redis 缓存', link: '/backend-framework/redis'},
             {text: 'Web 增强模块', link: '/backend-framework/web'},
             {text: 'MQTT 消息队列', link: '/backend-framework/mqtt'},

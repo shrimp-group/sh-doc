@@ -14,7 +14,7 @@
 
 ## 框架组成
 
-框架基于 Spring Boot 4.0.6 构建，要求 Java 25，当前版本为 5.0.1-SNAPSHOT。框架由以下 12 个模块组成：
+框架基于 Spring Boot 4.0.6 构建，要求 Java 25，当前版本为 5.0.1-SNAPSHOT。框架由以下 11 个模块组成：
 
 ### 1. sh-parent 父工程
 - 统一管理项目的依赖版本
@@ -46,28 +46,24 @@
 - 提供邮件发送与 FreeMarker 模板渲染
 - 提供敏感配置加解密能力
 
-### 7. sh-dynamicdb 动态数据源
-- 支持多数据源运行时动态添加、切换与销毁
-- 内置数据源缓存与定时清理机制
-
-### 8. sh-redis 缓存与分布式组件
+### 7. sh-redis 缓存与分布式组件
 - 提供 Redis 全数据类型缓存操作
 - 提供分布式锁、ID 生成器与消息队列
 
-### 9. sh-web Web 增强模块
+### 8. sh-web Web 增强模块
 - 提供全局异常处理与统一响应
 - 提供请求、响应工具与标准请求响应 Bean
 - 支持响应体用户名自动填充
 
-### 10. sh-xxljob 任务调度
+### 9. sh-xxljob 任务调度
 - 集成 XXL-Job 分布式任务调度
 - 支持 @XxlJob 注解任务处理器
 
-### 11. sh-mqtt 消息通信
+### 10. sh-mqtt 消息通信
 - 提供 MQTT 消息收发能力
 - 支持 @MqttController 注解驱动订阅与分发、SSL/TLS 认证与自动重连
 
-### 12. sh-demo 示例模块
+### 11. sh-demo 示例模块
 - 提供 Entity → Mapper → Service → VO → Controller 的 CRUD 标准范式演示
 
 ## 如何使用
