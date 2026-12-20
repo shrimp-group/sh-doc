@@ -53,6 +53,7 @@ export default withMermaid({
           {text: '报表服务', link: '/micro/micro-report/'},
           {text: '关联检查', link: '/micro/micro-rmcheck'},
           {text: '序列服务', link: '/micro/micro-seq/'},
+          {text: '动态数据源', link: '/micro/micro-ds/'},
           {text: '短网址', link: '/micro/micro-shorturl/'},
           {text: '微信公众号', link: '/micro/micro-wxmp'},
         ]
@@ -284,6 +285,17 @@ export default withMermaid({
             {text: '设计思路', link: '/micro/micro-seq/design'},
             {text: '功能集成', link: '/micro/micro-seq/integration'},
             {text: '使用指南', link: '/micro/micro-seq/usage'},
+          ]
+        },
+      ],
+      '/micro/micro-ds/': [
+        {
+          text: '动态数据源',
+          items: [
+            {text: '概述', link: '/micro/micro-ds/'},
+            {text: '设计思路', link: '/micro/micro-ds/design'},
+            {text: '功能集成', link: '/micro/micro-ds/integration'},
+            {text: '使用指南', link: '/micro/micro-ds/usage'},
           ]
         },
       ],
