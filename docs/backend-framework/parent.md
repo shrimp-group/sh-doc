@@ -250,7 +250,6 @@ root-parent (最基础配置)
 - `sh-tool`：工具模块
 - `sh-core`：核心模块
 - `sh-mybatis`：ORM 模块
-- `sh-dynamicdb`：动态数据源
 - `sh-redis`：缓存模块
 - `sh-spring`：Spring 集成
 - `sh-xxljob`：任务调度
@@ -326,11 +325,6 @@ root-parent (最基础配置)
         <dependency>
             <groupId>com.wkclz.framework</groupId>
             <artifactId>sh-mybatis</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.wkclz.framework</groupId>
-            <artifactId>sh-dynamicdb</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

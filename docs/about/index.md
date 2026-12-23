@@ -25,7 +25,7 @@ sh-doc 是 Shrimp Workstudio 的统一文档站点，覆盖"从技术到业务�
 | 版块 | 简介 | 入口 |
 |---|---|---|
 | 规范 | 团队开发规范全集：前端、后端、数据库、Git、运维、API、安全、文档、架构、日志规范，及 AI 编程范式与实践 | [规范](/standard/) |
-| 后端框架 | sh-framework 各模块文档：Parent、BOM、Tool、Core、ORM、DynamicDB、Redis、Web、MQTT、Spring、XXL-Job | [后端框架](/backend-framework/) |
+| 后端框架 | sh-framework 各模块文档：Parent、BOM、Tool、Core、ORM、Redis、Web、MQTT、Spring、XXL-Job | [后端框架](/backend-framework/) |
 | 前端框架 | ui-core 核心包、示例工程、接入实践、拆解指南 | [前端框架](/frontend-framework/) |
 | 权限 | sh-iam 身份与访问管理（4A）：管理后台、门户登录、公共/会话模块等 | [权限](/iam/) |
 | 微模块 | 17 个可独立集成的微服务模块：审计、业务编排、字典、文件、表单、函数、K8s、脱敏、消息、智能接口、支付、PDF、报表、关联检查、序列、短网址、微信公众号 | [微模块](/micro/) |
