@@ -236,7 +236,7 @@ stateDiagram-v2
 
 ### 支付对接（SPI）
 
-OMS 与支付通过 `micro-pay` 定义的 SPI 接口 `PayOrderSpi` 解耦：OMS 提供 `PayOrderFacade` 实现，支付服务在关键节点回调 OMS 完成订单状态同步。接入方无需自行实现该 SPI，只需部署支付服务（见 [支付服务](/micro/micro-pay)）并保证两模块可互调。
+OMS 与支付通过 `micro-pay` 定义的 SPI 接口 `PayOrderSpi` 解耦：OMS 提供 `PayOrderFacade` 实现，支付服务在关键节点回调 OMS 完成订单状态同步。接入方无需自行实现该 SPI，只需部署支付服务（见 [支付服务](/micro/micro-pay/)）并保证两模块可互调。
 
 `PayOrderFacade` 方法清单：
 
@@ -255,5 +255,5 @@ OMS 与支付通过 `micro-pay` 定义的 SPI 接口 `PayOrderSpi` 解耦：OMS 
 | PMS 商品 / 库存 | OMS → PMS | 本地依赖（`sh-pms-admin`） | 下单时读取商品与 SKU、校验并扣减库存、购买限制检测；关单时直接回补库存 |
 | PMS 卡券 | OMS → PMS | 本地依赖（`sh-pms-admin`） | `CouponService` 读取卡券与用户卡包、核销与退回 |
 | 积分 | OMS → 积分 | 本地计算 | `PointsService` 负责抵扣金额计算与订单项拆分（100 积分 = 1 元），积分账户操作随支付流程处理 |
-| 支付 | OMS ← 支付 | SPI 回调（`PayOrderSpi`） | 支付发起 / 成功 / 失败 / 退款 / 超时回调驱动订单状态流转，见 [支付服务](/micro/micro-pay) |
+| 支付 | OMS ← 支付 | SPI 回调（`PayOrderSpi`） | 支付发起 / 成功 / 失败 / 退款 / 超时回调驱动订单状态流转，见 [支付服务](/micro/micro-pay/) |
 | IAM | OMS → IAM | 本地依赖（`iam-portal`） | 用户身份、租户隔离 |
