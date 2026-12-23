@@ -47,7 +47,7 @@ export default withMermaid({
           {text: '函数服务', link: '/micro/micro-fun'},
           {text: 'K8s服务', link: '/micro/micro-k8s/'},
           {text: '脱敏服务', link: '/micro/micro-mask/'},
-          {text: '消息服务', link: '/micro/micro-msg'},
+          {text: '消息服务', link: '/micro/micro-msg/'},
           {text: '支付服务', link: '/micro/micro-pay/'},
           {text: 'PDF服务', link: '/micro/micro-pdf/'},
           {text: '报表服务', link: '/micro/micro-report/'},
@@ -243,10 +243,15 @@ export default withMermaid({
           ]
         },
       ],
-      '/micro/micro-msg': [
+      '/micro/micro-msg/': [
         {
-          text: '微模块',
-          items: [{text: '消息服务', link: '/micro/micro-msg'}]
+          text: '消息服务',
+          items: [
+            {text: '概述', link: '/micro/micro-msg/'},
+            {text: '设计思路', link: '/micro/micro-msg/design'},
+            {text: '功能集成', link: '/micro/micro-msg/integration'},
+            {text: '使用指南', link: '/micro/micro-msg/usage'},
+          ]
         },
       ],
       '/micro/micro-pay/': [
