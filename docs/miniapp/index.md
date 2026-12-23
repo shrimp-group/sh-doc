@@ -35,4 +35,3 @@ sh-miniapp 是基于 sh-framework 的内容展示型微信小程序模板工程�
 - [功能集成](./integration) - 了解如何集成到项目中
 - [后端使用](./backend-usage) - 后端模块的接入与使用
 - [小程序端使用](./frontend-usage) - 小程序前端的目录与开发约定
-- [微信底层能力](./wxapp) - micro-wxapp 底层微信能力微模块

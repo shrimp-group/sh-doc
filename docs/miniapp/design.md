@@ -1,6 +1,6 @@
 # 设计思路
 
-sh-miniapp 采用「底层能力微模块 + 业务模块 + 双前端」的分层结构：micro-wxapp 提供微信登录、用户、媒体与多 appId 配置等底层能力，sh-miniapp-biz 在其上构建内容、消息、用户三个业务域，并以 Spring Boot 自动配置模块对外暴露；sh-miniapp-ui（小程序端）与 sh-admin-ui（管理端）分别消费 `/miniapp/*` 与 `/miniapp-admin/*` 两套 REST 接口。
+sh-miniapp 采用「业务模块 + 双前端」的自包含结构：sh-miniapp-biz 内置微信能力（`WxMaServiceManager` 多 appId 管理、登录、用户、媒体、回调验签与消息处理），依赖 weixin-java-miniapp / micro-fileos / iam-session，在其上构建内容、消息、用户三个业务域，并以 Spring Boot 自动配置模块对外暴露；sh-miniapp-ui（小程序端）与 sh-admin-ui（管理端）分别消费 `/miniapp/*` 与 `/miniapp-admin/*` 两套 REST 接口。
 
 ## 三端整体架构
 
@@ -16,23 +16,16 @@ flowchart TB
         WX["wx 包<br/>WxMaServiceManager / MsgPushService / UserMessageService / callback"]
     end
 
-    subgraph micro["micro-wxapp 底层微信能力微模块"]
-        direction LR
-        WLOGIN["登录"]
-        WUSER["用户"]
-        WMEDIA["媒体"]
-        WCONFIG["多 appId 配置"]
-    end
+    DEP["weixin-java-miniapp / micro-fileos / iam-session"]
 
     MP -->|"/miniapp/*"| MINI
     WEB -->|"/miniapp-admin/*"| ADMIN
     MINI --> SVC
     ADMIN --> SVC
     SVC --> WX
-    WX --> micro
+    WX --> DEP
 ```
 
-- **micro-wxapp**：底层微模块，分层为 rest / service / mapper / bean / config（`WxMaConfiguration`），提供微信登录（`WxappLoginService`）、微信用户与手机号（`WxMaUserRest`）、媒体（`WxMaMediaRest`）、多 appId 配置管理（`WxappConfigService`）能力
 - **sh-miniapp-biz**：业务核心 jar，被 `sh-miniapp-starter`（含启动类与 application.yml）聚合启动，也可被任意含启动类的项目依赖获得完整业务能力，依赖方向严格单向
 - **双前端**：小程序端 4 个 TabBar 页 + 11 个子页面分包，管理端为 Vue 页面；两端共用同一套后端数据
 

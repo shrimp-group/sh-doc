@@ -332,7 +332,6 @@ export default withMermaid({
             {text: '功能集成', link: '/miniapp/integration'},
             {text: '后端使用', link: '/miniapp/backend-usage'},
             {text: '小程序端使用', link: '/miniapp/frontend-usage'},
-            {text: '微信底层能力', link: '/miniapp/wxapp'},
           ]
         },
       ],

@@ -269,7 +269,6 @@ root-parent (最基础配置)
 - `micro-pdf`：PDF 服务
 - `micro-rmcheck`：关联检查
 - `micro-seq`：序列服务
-- `micro-wxapp`：微信小程序
 - `micro-wxmp`：微信公众号
 
 ## 配置详解
@@ -419,11 +418,6 @@ root-parent (最基础配置)
         <dependency>
             <groupId>com.wkclz.microapp</groupId>
             <artifactId>micro-seq</artifactId>
-            <version>${microapp.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.wkclz.microapp</groupId>
-            <artifactId>micro-wxapp</artifactId>
             <version>${microapp.version}</version>
         </dependency>
         <dependency>
