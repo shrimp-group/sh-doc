@@ -253,9 +253,9 @@ RegularTool.isLegalChar("user_1");    // true（数字、字母、下划线）
 RegularTool.isDate("2023-10-01");     // true
 RegularTool.isEmail("a@b.com");       // true
 RegularTool.isMobile("13800138000");  // true
-RegularTool.isDomain("www.wkclz.com");// true
+RegularTool.isDomain("www.example.com");// true
 RegularTool.isIp("127.0.0.1");        // true
-RegularTool.isUrl("https://www.wkclz.com"); // true
+RegularTool.isUrl("https://www.example.com"); // true
 RegularTool.haveDoubleByte("中文abc"); // true
 
 // 自定义正则匹配 / 查找 / 替换

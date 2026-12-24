@@ -114,9 +114,9 @@ boolean confirmed = Sys.getSystemStartUpConfirm();
 | profiles | spring.profiles.active | dev | 激活的 Profile |
 | alarmEmailEnabled | alarm.email.enabled | false | 告警邮件启用 |
 | alarmEmailHost | alarm.email.host | smtp.exmail.qq.com | SMTP 主机 |
-| alarmEmailFrom | alarm.email.from | alarm@wkclz.com | 发件人 |
+| alarmEmailFrom | alarm.email.from | alarm@example.com | 发件人 |
 | alarmEmailPassword | alarm.email.password | 空（须 ENC 加密） | 邮件密码，禁止明文硬编码 |
-| alarmEmailTo | alarm.email.to | admin@wkclz.com | 收件人 |
+| alarmEmailTo | alarm.email.to | admin@example.com | 收件人 |
 
 #### 使用示例
 

@@ -48,9 +48,9 @@ sh-miniapp-ui/
 
 | 环境 | baseUrl | mock |
 |------|---------|------|
-| develop（开发版） | `https://api.uat.husters.cn/miniapp` | 关闭 |
-| trial（体验版） | `https://api.uat.husters.cn/miniapp` | 关闭 |
-| release（正式版） | `https://api.uat.husters.cn/miniapp` | 关闭 |
+| develop（开发版） | `https://api.uat.example.com/miniapp` | 关闭 |
+| trial（体验版） | `https://api.uat.example.com/miniapp` | 关闭 |
+| release（正式版） | `https://api.example.com/miniapp` | 关闭 |
 
 以上为当前 `env.js` 中的实际配置，三个环境指向同一后端。mock 开关由各环境的 `mock` 字段独立控制：
 
