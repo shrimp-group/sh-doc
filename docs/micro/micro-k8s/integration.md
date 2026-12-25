@@ -28,21 +28,26 @@
 以下 DDL 依据实体字段与 Mapper 推导，请以实际环境为准：
 
 ```sql
-CREATE TABLE `k8s_config` (
-  `id`           bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `cluster_name` varchar(63)  DEFAULT NULL COMMENT '集群名称(唯一)',
-  `kube_config`  text         DEFAULT NULL COMMENT 'kubeconfig 全文',
-  `sort`         int          DEFAULT 0  COMMENT '排序',
-  `create_time`  datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`    varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`  datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`    varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`       varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`      int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`      tinyint      DEFAULT 0  COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  KEY `idx_cluster_name` (`cluster_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='K8s 集群配置';
+CREATE TABLE k8s_config (
+    id           bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    cluster_name varchar(63)              DEFAULT NULL                                          COMMENT '集群名称(唯一)',
+    kube_config  text                     DEFAULT NULL                                          COMMENT 'kubeconfig 全文',
+    -- 以上是业务字段
+
+    sort         int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark       varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version      int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted      bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_cluster_name (cluster_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = 'K8s 集群配置';
 ```
 
 **字段说明**：

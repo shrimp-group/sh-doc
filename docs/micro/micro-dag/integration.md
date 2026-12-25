@@ -32,176 +32,211 @@ Micro-Dag 是嵌入式轻量分布式业务编排引擎（DAG），提供流程�
 **建表 DDL**（新建库直接逐字执行）：
 
 ```sql
-CREATE TABLE `dag_edge` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `dag_code` varchar(63) NOT NULL COMMENT '流程编码',
-  `dag_version` int NOT NULL COMMENT '版本号',
-  `edge_code` varchar(63) NOT NULL COMMENT '边编码',
-  `from_code` varchar(63) NOT NULL COMMENT '起始节点编码',
-  `to_code` varchar(63) NOT NULL COMMENT '目标节点编码',
-  `type` varchar(15) NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL/CONDITION',
-  `when_expr` varchar(511) DEFAULT NULL COMMENT '条件表达式(type=CONDITION 时非空)',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_def_edge` (`dag_code`,`dag_version`,`edge_code`,`deleted`),
-  KEY `idx_def` (`dag_code`,`dag_version`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 版本边';
+CREATE TABLE dag_edge (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
 
-DROP TABLE IF EXISTS `dag_execution_log`;
-CREATE TABLE `dag_execution_log` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `instance_code` varchar(63) NOT NULL COMMENT '实例流水号',
-  `node_code` varchar(63) NOT NULL COMMENT '节点编码',
-  `attempt` int NOT NULL DEFAULT '0' COMMENT '第几次执行',
-  `event` varchar(20) NOT NULL COMMENT 'CLAIM/SUCCESS/FAIL/NOT_READY/TIMEOUT/INTERRUPT/RETRY_SCHEDULED/LEASE_RECLAIM/SKIP/RESET/CLEANUP/NODE_LOG',
-  `detail_json` json DEFAULT NULL COMMENT '详情(异常栈摘要/参数快照)',
-  `log_text` text COMMENT '过程日志内容(NODE_LOG 专用)',
-  `worker` varchar(63) DEFAULT NULL COMMENT '执行机器标识',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  KEY `idx_code` (`instance_code`,`node_code`,`deleted`),
-  KEY `idx_instance` (`instance_code`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 执行记录';
+    -- 以下是业务字段
+    dag_code    varchar(63)     NOT NULL                                                       COMMENT '流程编码',
+    dag_version int             NOT NULL                                                       COMMENT '版本号',
+    edge_code   varchar(63)     NOT NULL                                                       COMMENT '边编码',
+    from_code   varchar(63)     NOT NULL                                                       COMMENT '起始节点编码',
+    to_code     varchar(63)     NOT NULL                                                       COMMENT '目标节点编码',
+    type        varchar(15)     NOT NULL DEFAULT 'NORMAL'                                      COMMENT 'NORMAL/CONDITION',
+    when_expr   varchar(511)             DEFAULT NULL                                          COMMENT '条件表达式(type=CONDITION 时非空)',
+    -- 以上是业务字段
 
-DROP TABLE IF EXISTS `dag_instance`;
-CREATE TABLE `dag_instance` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `instance_code` varchar(63) NOT NULL COMMENT '实例流水号(模块内生成)',
-  `trace_code` varchar(127) NOT NULL DEFAULT '' COMMENT '唯一跟踪编码(可运行期回填)',
-  `dag_code` varchar(63) NOT NULL COMMENT '流程编码',
-  `dag_version` int NOT NULL COMMENT '发起时锁定的版本',
-  `status` varchar(15) NOT NULL DEFAULT 'RUNNING' COMMENT 'RUNNING/SUCCESS/FAILED/STOPPED/TERMINATED',
-  `context_json` text COMMENT '流程上下文(节点间传递的小 JSON)',
-  `biz_params_json` text COMMENT '发起参数',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_instance_code` (`instance_code`,`deleted`),
-  KEY `idx_trace` (`trace_code`,`deleted`),
-  KEY `idx_status` (`status`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 流程实例';
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
 
-DROP TABLE IF EXISTS `dag_node`;
-CREATE TABLE `dag_node` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `dag_code` varchar(63) NOT NULL COMMENT '流程编码',
-  `dag_version` int NOT NULL COMMENT '版本号',
-  `node_code` varchar(63) NOT NULL COMMENT '节点编码',
-  `node_name` varchar(127) NOT NULL DEFAULT '' COMMENT '节点名称',
-  `node_type` varchar(16) NOT NULL DEFAULT 'NORMAL' COMMENT '节点类型 NORMAL/START/END/BRANCH',
-  `handler` varchar(63) NOT NULL DEFAULT '' COMMENT 'NodeHandler 编码',
-  `timeout_ms` bigint NOT NULL DEFAULT '0' COMMENT '节点超时 ms，0=不限',
-  `max_retry` int NOT NULL DEFAULT '0' COMMENT '最大重试次数',
-  `interval_sec` int NOT NULL DEFAULT '30' COMMENT '重试间隔秒',
-  `backoff` varchar(15) NOT NULL DEFAULT 'FIXED' COMMENT '退避策略 FIXED/EXPONENTIAL',
-  `params_json` text COMMENT '节点参数 JSON',
-  `pos_x` int NOT NULL DEFAULT '0' COMMENT '画布坐标 X',
-  `pos_y` int NOT NULL DEFAULT '0' COMMENT '画布坐标 Y',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_def_node` (`dag_code`,`dag_version`,`node_code`,`deleted`),
-  KEY `idx_def` (`dag_code`,`dag_version`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 版本节点';
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_dag_code_dag_version_edge_code_deleted (dag_code, dag_version, edge_code, deleted),
+    KEY idx_dag_code_dag_version_deleted (dag_code, dag_version, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 版本边';
 
-DROP TABLE IF EXISTS `dag_node_instance`;
-CREATE TABLE `dag_node_instance` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `instance_code` varchar(63) NOT NULL COMMENT '所属实例流水号',
-  `node_code` varchar(63) NOT NULL COMMENT '节点编码',
-  `node_name` varchar(127) NOT NULL DEFAULT '' COMMENT '节点名称(版本快照)',
-  `status` varchar(15) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SUCCESS/FAILED/RETRYING/SKIPPED/MANUAL_STOPPED',
-  `attempt` int NOT NULL DEFAULT '0' COMMENT '已执行次数',
-  `handler` varchar(63) NOT NULL DEFAULT '' COMMENT 'NodeHandler 编码(版本快照)',
-  `max_retry` int NOT NULL DEFAULT '0' COMMENT '最大重试次数(版本快照,可改参覆盖)',
-  `interval_sec` int NOT NULL DEFAULT '30' COMMENT '重试间隔秒(版本快照)',
-  `backoff` varchar(15) NOT NULL DEFAULT 'FIXED' COMMENT '退避策略 FIXED/EXPONENTIAL',
-  `timeout_ms` bigint NOT NULL DEFAULT '0' COMMENT '节点超时 ms，0=不限(版本快照)',
-  `input_params_json` text COMMENT '节点输入参数(人工改参写入处)',
-  `output_json` text COMMENT '节点输出',
-  `lease_owner` varchar(63) DEFAULT NULL COMMENT '领取者 instance标识:ip:port',
-  `lease_expire_time` datetime DEFAULT NULL COMMENT '租约到期时间(故障转移依据)',
-  `interrupt_flag` tinyint NOT NULL DEFAULT '0' COMMENT '中断标记(人工停止请求)',
-  `cleanup_flag` tinyint NOT NULL DEFAULT '0' COMMENT '重跑前需执行清理钩子',
-  `error_msg` varchar(1023) DEFAULT NULL COMMENT '异常摘要',
-  `next_retry_time` datetime DEFAULT NULL COMMENT 'RETRYING 状态的提升时间',
-  `skip_reason` varchar(255) DEFAULT NULL COMMENT '跳过原因',
-  `stop_reason` varchar(255) DEFAULT NULL COMMENT '人工停止原因',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_instance_node` (`instance_code`,`node_code`,`deleted`),
-  KEY `idx_status` (`status`,`deleted`),
-  KEY `idx_retry` (`status`,`next_retry_time`)
-) ENGINE=InnoDB COMMENT='DAG 节点实例';
+DROP TABLE IF EXISTS dag_execution_log;
+CREATE TABLE dag_execution_log (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
 
-DROP TABLE IF EXISTS `dag_process`;
-CREATE TABLE `dag_process` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `dag_code` varchar(63) NOT NULL COMMENT '流程编码',
-  `dag_name` varchar(127) NOT NULL DEFAULT '' COMMENT '流程名称',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '乐观锁版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_dag_code` (`dag_code`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 流程主表';
+    -- 以下是业务字段
+    instance_code varchar(63)     NOT NULL                                                       COMMENT '实例流水号',
+    node_code     varchar(63)     NOT NULL                                                       COMMENT '节点编码',
+    attempt       int             NOT NULL DEFAULT '0'                                           COMMENT '第几次执行',
+    event         varchar(20)     NOT NULL                                                       COMMENT 'CLAIM/SUCCESS/FAIL/NOT_READY/TIMEOUT/INTERRUPT/RETRY_SCHEDULED/LEASE_RECLAIM/SKIP/RESET/CLEANUP/NODE_LOG',
+    detail_json   json                     DEFAULT NULL                                          COMMENT '详情(异常栈摘要/参数快照)',
+    log_text      text                                                                           COMMENT '过程日志内容(NODE_LOG 专用)',
+    worker        varchar(63)              DEFAULT NULL                                          COMMENT '执行机器标识',
+    -- 以上是业务字段
 
-DROP TABLE IF EXISTS `dag_process_version`;
-CREATE TABLE `dag_process_version` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `dag_code` varchar(63) NOT NULL COMMENT '流程编码',
-  `dag_version` int NOT NULL DEFAULT '0' COMMENT '版本号，首发草稿即 v1，发布仅翻转状态',
-  `status` varchar(15) NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/PUBLISHED',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) NOT NULL DEFAULT 'nobody' COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '乐观锁版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_code_version` (`dag_code`,`dag_version`,`deleted`),
-  KEY `idx_status` (`status`,`deleted`)
-) ENGINE=InnoDB COMMENT='DAG 流程版本表';
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_instance_code_node_code_deleted (instance_code, node_code, deleted),
+    KEY idx_instance_code_deleted (instance_code, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 执行记录';
+
+DROP TABLE IF EXISTS dag_instance;
+CREATE TABLE dag_instance (
+    id              bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    instance_code   varchar(63)     NOT NULL                                                       COMMENT '实例流水号(模块内生成)',
+    trace_code      varchar(127)    NOT NULL DEFAULT ''                                            COMMENT '唯一跟踪编码(可运行期回填)',
+    dag_code        varchar(63)     NOT NULL                                                       COMMENT '流程编码',
+    dag_version     int             NOT NULL                                                       COMMENT '发起时锁定的版本',
+    status          varchar(15)     NOT NULL DEFAULT 'RUNNING'                                     COMMENT 'RUNNING/SUCCESS/FAILED/STOPPED/TERMINATED',
+    context_json    text                                                                           COMMENT '流程上下文(节点间传递的小 JSON)',
+    biz_params_json text                                                                           COMMENT '发起参数',
+    -- 以上是业务字段
+
+    sort            int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by       varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by       varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark          varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version         int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted         bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_instance_code_deleted (instance_code, deleted),
+    KEY idx_trace_code_deleted (trace_code, deleted),
+    KEY idx_status_deleted (status, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 流程实例';
+
+DROP TABLE IF EXISTS dag_node;
+CREATE TABLE dag_node (
+    id           bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    dag_code     varchar(63)     NOT NULL                                                       COMMENT '流程编码',
+    dag_version  int             NOT NULL                                                       COMMENT '版本号',
+    node_code    varchar(63)     NOT NULL                                                       COMMENT '节点编码',
+    node_name    varchar(127)    NOT NULL DEFAULT ''                                            COMMENT '节点名称',
+    node_type    varchar(16)     NOT NULL DEFAULT 'NORMAL'                                      COMMENT '节点类型 NORMAL/START/END/BRANCH',
+    handler      varchar(63)     NOT NULL DEFAULT ''                                            COMMENT 'NodeHandler 编码',
+    timeout_ms   bigint          NOT NULL DEFAULT '0'                                           COMMENT '节点超时 ms，0=不限',
+    max_retry    int             NOT NULL DEFAULT '0'                                           COMMENT '最大重试次数',
+    interval_sec int             NOT NULL DEFAULT '30'                                          COMMENT '重试间隔秒',
+    backoff      varchar(15)     NOT NULL DEFAULT 'FIXED'                                       COMMENT '退避策略 FIXED/EXPONENTIAL',
+    params_json  text                                                                           COMMENT '节点参数 JSON',
+    pos_x        int             NOT NULL DEFAULT '0'                                           COMMENT '画布坐标 X',
+    pos_y        int             NOT NULL DEFAULT '0'                                           COMMENT '画布坐标 Y',
+    -- 以上是业务字段
+
+    sort         int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark       varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version      int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted      bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_dag_code_dag_version_node_code_deleted (dag_code, dag_version, node_code, deleted),
+    KEY idx_dag_code_dag_version_deleted (dag_code, dag_version, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 版本节点';
+
+DROP TABLE IF EXISTS dag_node_instance;
+CREATE TABLE dag_node_instance (
+    id                bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    instance_code     varchar(63)     NOT NULL                                                       COMMENT '所属实例流水号',
+    node_code         varchar(63)     NOT NULL                                                       COMMENT '节点编码',
+    node_name         varchar(127)    NOT NULL DEFAULT ''                                            COMMENT '节点名称(版本快照)',
+    status            varchar(15)     NOT NULL DEFAULT 'PENDING'                                     COMMENT 'PENDING/RUNNING/SUCCESS/FAILED/RETRYING/SKIPPED/MANUAL_STOPPED',
+    attempt           int             NOT NULL DEFAULT '0'                                           COMMENT '已执行次数',
+    handler           varchar(63)     NOT NULL DEFAULT ''                                            COMMENT 'NodeHandler 编码(版本快照)',
+    max_retry         int             NOT NULL DEFAULT '0'                                           COMMENT '最大重试次数(版本快照,可改参覆盖)',
+    interval_sec      int             NOT NULL DEFAULT '30'                                          COMMENT '重试间隔秒(版本快照)',
+    backoff           varchar(15)     NOT NULL DEFAULT 'FIXED'                                       COMMENT '退避策略 FIXED/EXPONENTIAL',
+    timeout_ms        bigint          NOT NULL DEFAULT '0'                                           COMMENT '节点超时 ms，0=不限(版本快照)',
+    input_params_json text                                                                           COMMENT '节点输入参数(人工改参写入处)',
+    output_json       text                                                                           COMMENT '节点输出',
+    lease_owner       varchar(63)              DEFAULT NULL                                          COMMENT '领取者 instance标识:ip:port',
+    lease_expire_time datetime                 DEFAULT NULL                                          COMMENT '租约到期时间(故障转移依据)',
+    interrupt_flag    tinyint         NOT NULL DEFAULT '0'                                           COMMENT '中断标记(人工停止请求)',
+    cleanup_flag      tinyint         NOT NULL DEFAULT '0'                                           COMMENT '重跑前需执行清理钩子',
+    error_msg         varchar(1023)            DEFAULT NULL                                          COMMENT '异常摘要',
+    next_retry_time   datetime                 DEFAULT NULL                                          COMMENT 'RETRYING 状态的提升时间',
+    skip_reason       varchar(255)             DEFAULT NULL                                          COMMENT '跳过原因',
+    stop_reason       varchar(255)             DEFAULT NULL                                          COMMENT '人工停止原因',
+    -- 以上是业务字段
+
+    sort              int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by         varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by         varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark            varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version           int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted           bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_instance_code_node_code_deleted (instance_code, node_code, deleted),
+    KEY idx_status_deleted (status, deleted),
+    KEY idx_status_next_retry_time (status, next_retry_time)
+) ENGINE=InnoDB COMMENT = 'DAG 节点实例';
+
+DROP TABLE IF EXISTS dag_process;
+CREATE TABLE dag_process (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    dag_code    varchar(63)     NOT NULL                                                       COMMENT '流程编码',
+    dag_name    varchar(127)    NOT NULL DEFAULT ''                                            COMMENT '流程名称',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_dag_code_deleted (dag_code, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 流程主表';
+
+DROP TABLE IF EXISTS dag_process_version;
+CREATE TABLE dag_process_version (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    dag_code    varchar(63)     NOT NULL                                                       COMMENT '流程编码',
+    dag_version int             NOT NULL DEFAULT '0'                                           COMMENT '版本号，首发草稿即 v1，发布仅翻转状态',
+    status      varchar(15)     NOT NULL DEFAULT 'DRAFT'                                       COMMENT 'DRAFT/PUBLISHED',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_dag_code_dag_version_deleted (dag_code, dag_version, deleted),
+    KEY idx_status_deleted (status, deleted)
+) ENGINE=InnoDB COMMENT = 'DAG 流程版本表';
 ```
 
 **存量库升级 DDL 迁移**（新建库直接用最新表定义，无需执行）：

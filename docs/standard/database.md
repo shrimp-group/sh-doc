@@ -40,8 +40,7 @@
 | 非主体内容 | 完整命名 | `school_id`=学校编号，`school_name`=学校名称，`school_status`=学校状态 |
 | 无法确认主体 | 全部完整命名 | 不允许出现 `id`，`name`，`status` 等命名方式 |
 
-**索引与特殊表命名**：
-- 唯一索引：`uk_字段名`；普通索引：`idx_字段名`
+**特殊表命名**：
 - 日志表：`_log` 后缀
 - 临时表：`tmp_` 前缀，时间后缀
 - 备份表：`bak_` 前缀，时间后缀
@@ -51,20 +50,29 @@
 - 首尾出现 `_` 无法转换为驼峰命名法，或转换之后容易误解
 - 多表查询时出现同名字段冲突，字段含义不清晰
 
+## 反引号
+
+**规范**：
+- DDL、DML 语句中，表名、字段名、索引名一律不加反引号
+- 命名规范已要求避开 MySQL 关键字，无需反引号转义
+
+**不遵守的后果**：
+- 与本规范冲突，AI 生成 SQL 时会模仿示例继续输出反引号
+
 ## 基础字段
 
-| 数据库字段       | 接口字段       | 含义     | 备注                                   |
-|-------------|------------|--------|--------------------------------------|
-| id          | id         | 主键     | 此字段必需在首位，下述的其他字段均放在表的最后              |
-| ext01       | ext01      | 扩展字段01 | 扩展字段(默认情况下不需要，若存在,默认共01~10个, 不够再单独加) |
-| sort        | sort       | 排序     | 若业务逻辑无需排序时，可全局忽略此字段                  |
-| create_time | createTime | 创建时间   | 前端无需传值，后端自行维护                        |
-| create_by   | createBy   | 创建人    | 用户编码，前端无需传值，后端自行维护                   |
-| update_time | updateTime | 更新时间   | 前端无需传值，后端自行维护                        |
-| update_by   | updateBy   | 更新人    | 用户编码，前端无需传值，后端自行维护                   |
-| remark      | remark     | 备注     | 一般不用于控制业务，只作为数据的备注使用                 |
-| version     | version    | 版本号    | 乐观锁控制字段。在 update 相关接口时必传             |
-| deleted     | 无          | 逻辑删除状态 | 不展示给任意业务逻辑。deleted=0 表示有效，删除时填充时间戳   |
+| 数据库字段 | 接口字段 | 含义 | 备注 |
+|---|---|---|---|
+| id | id | 主键 | 此字段必需在首位，下述的其他字段均放在表的最后 |
+| ext01 | ext01 | 扩展字段01 | 扩展字段(默认情况下不需要，若存在,默认共01~10个, 不够再单独加) |
+| sort | sort | 排序 | 若业务逻辑无需排序时，可全局忽略此字段 |
+| create_time | createTime | 创建时间 | 前端无需传值，后端自行维护 |
+| create_by | createBy | 创建人 | 用户编码，前端无需传值，后端自行维护 |
+| update_time | updateTime | 更新时间 | 前端无需传值，后端自行维护 |
+| update_by | updateBy | 更新人 | 用户编码，前端无需传值，后端自行维护 |
+| remark | remark | 备注 | 一般不用于控制业务，只作为数据的备注使用 |
+| version | version | 版本号 | 乐观锁控制字段。在 update 相关接口时必传 |
+| deleted | 无 | 逻辑删除状态 | 不展示给任意业务逻辑。deleted=0 表示有效，删除时填充时间戳 |
 
 **要点**：
 - 基础字段必需全局一致，其他字段不可冲突
@@ -75,28 +83,63 @@
 ## 建表语句示例
 
 ```sql
-CREATE TABLE `auth_user` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
+CREATE TABLE auth_user (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
 
-  -- 以下是业务字段
-  `user_code` varchar(31) NOT NULL DEFAULT '' COMMENT '用户编码',
-  `username` varchar(63) NOT NULL DEFAULT '' COMMENT '用户名',
-  `nickname` varchar(63) DEFAULT NULL COMMENT '昵称',
-  -- 以上是业务字段
+    -- 以下是业务字段
+    user_code   varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '用户编码',
+    username    varchar(63)     NOT NULL DEFAULT ''                                            COMMENT '用户名',
+    nickname    varchar(63)              DEFAULT NULL                                          COMMENT '昵称',
+    -- 以上是业务字段
 
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '软删除标记',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `user_code` (`user_code`) USING BTREE,
-  KEY `username` (`username`) USING BTREE
-) ENGINE=InnoDB COMMENT='用户';
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    -- 主键
+    PRIMARY KEY (id) USING BTREE,
+    -- 唯一索引：uq_ 前缀
+    UNIQUE KEY uq_user_code (user_code) USING BTREE,
+    -- 普通索引：idx_ 前缀
+    KEY idx_username (username) USING BTREE
+) ENGINE=InnoDB COMMENT = '用户';
 ```
+
+## DDL 排版
+
+**规范**：
+
+- 缩进统一使用 4 个空格
+- 字段名、字段类型左对齐
+- NOT NULL 纵向对齐；无 NOT NULL 的字段，DEFAULT 与其他行的 DEFAULT 纵向对齐
+- COMMENT 起始列对齐
+- 每个字段必需有 COMMENT 注释，注释描述字段含义
+- 业务字段与基础字段之间用注释行分隔
+- 索引定义集中放在字段定义之后，依次为主键、唯一索引、普通索引
+
+**不遵守的后果**：
+
+- 排版混乱，review 与 diff 时难以逐列比对字段定义
+- AI 生成 SQL 时会模仿示例，输出不一致的排版
+
+## 索引命名
+
+**规范**：
+
+- 唯一索引统一使用 `uq_` 前缀，后接字段名，示例：`uq_user_code`
+- 普通索引统一使用 `idx_` 前缀，后接字段名，示例：`idx_username`
+- 联合索引按字段顺序依次拼接字段名，示例：`idx_username_deleted`
+- 前缀已含 `_`，其后直接拼接首字段名，不额外加 `_`
+
+**不遵守的后果**：
+
+- 无法通过索引名快速识别索引类型，排查慢 SQL 时增加理解成本
+- AI 生成 SQL 时会模仿示例，输出不规范的索引命名
 
 ## 编码 Code
 
@@ -130,7 +173,7 @@ CREATE TABLE `auth_user` (
 
 | 序号 | 规范名 | 规范说明 |
 |------|--------|----------|
-| 1 | ID | 必须定义主键，默认为 ID，整型自增（如果有特殊情况，可商讨后自定义） |
+| 1 | ID | 必须定义主键，默认为 ID，无符号整型自增 bigint unsigned（如果有特殊情况，可商讨后自定义） |
 | 2 | 外键 | 禁止使用外键，一切外键概念必须在应用层解决 |
 | 3 | 小数 | 小数类型用 decimal（禁止使用 float 和 double），如果存储的数据范围超过 decimal 的范围，建议将数据拆成整数和小数分开存储 |
 | 4 | 备注 | 表和字段都要有明确的注释，当定义有修改时，要及时修改注释信息 |
@@ -149,7 +192,7 @@ CREATE TABLE `auth_user` (
 ## 查询规范
 
 - 大量数据查询，必需使用分页。数据量大到无法控制时，需要考虑 id 偏移方式翻页
-- 复杂 SQL 必需 explain 评估后再执行/上线
+- 复杂 SQL 必需 explain 评估后再执行
 - List 查询避免 blob、text 等字段查询
 
 ## 注入风险管理强制

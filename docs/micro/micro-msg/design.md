@@ -49,72 +49,87 @@ micro-msg 的核心设计是「发布即展开：一条通知按目标用户批�
 #### msg_template（消息模板，实体 MsgTemplate）
 
 ```sql
-CREATE TABLE `msg_template` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `template_code` varchar(31) DEFAULT NULL COMMENT '模板编码',
-  `template_name` varchar(255) DEFAULT NULL COMMENT '模板名称',
-  `title` varchar(255) DEFAULT NULL COMMENT '消息标题',
-  `content` varchar(255) DEFAULT NULL COMMENT '消息内容',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删除，1已删除',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `template_code` (`template_code`) USING BTREE
-) ENGINE=InnoDB COMMENT='消息模板';
+CREATE TABLE msg_template (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    template_code varchar(31)              DEFAULT NULL                                          COMMENT '模板编码',
+    template_name varchar(255)             DEFAULT NULL                                          COMMENT '模板名称',
+    title         varchar(255)             DEFAULT NULL                                          COMMENT '消息标题',
+    content       varchar(255)             DEFAULT NULL                                          COMMENT '消息内容',
+    -- 以上是业务字段
+
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_template_code (template_code) USING BTREE
+) ENGINE=InnoDB COMMENT = '消息模板';
 ```
 
 #### msg_notification（消息通知，实体 MsgNotification）
 
 ```sql
-CREATE TABLE `msg_notification` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `notice_no` varchar(31) DEFAULT NULL COMMENT '消息编码（msg_ 前缀，RedisIdGenerator 生成）',
-  `user_code` varchar(31) DEFAULT NULL COMMENT '通知发送人',
-  `title` varchar(255) DEFAULT NULL COMMENT '通知标题',
-  `content` varchar(255) DEFAULT NULL COMMENT '通知正文',
-  `ext_url` varchar(255) DEFAULT NULL COMMENT '扩展URL',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删除，1已删除',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `user_code` (`user_code`) USING BTREE,
-  KEY `notice_no` (`notice_no`) USING BTREE
-) ENGINE=InnoDB COMMENT='消息通知';
+CREATE TABLE msg_notification (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    notice_no   varchar(31)              DEFAULT NULL                                          COMMENT '消息编码（msg_ 前缀，RedisIdGenerator 生成）',
+    user_code   varchar(31)              DEFAULT NULL                                          COMMENT '通知发送人',
+    title       varchar(255)             DEFAULT NULL                                          COMMENT '通知标题',
+    content     varchar(255)             DEFAULT NULL                                          COMMENT '通知正文',
+    ext_url     varchar(255)             DEFAULT NULL                                          COMMENT '扩展URL',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_user_code (user_code) USING BTREE,
+    KEY idx_notice_no (notice_no) USING BTREE
+) ENGINE=InnoDB COMMENT = '消息通知';
 ```
 
 #### msg_user_record（用户消息记录，实体 MsgUserRecord）
 
 ```sql
-CREATE TABLE `msg_user_record` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `user_code` varchar(31) DEFAULT NULL COMMENT '用户名',
-  `notice_no` varchar(31) DEFAULT NULL COMMENT '消息编码',
-  `read_status` int NOT NULL DEFAULT '0' COMMENT '阅读状态：0未读',
-  `read_time` datetime DEFAULT NULL COMMENT '阅读时间（首次阅读写入）',
-  `show_times` int NOT NULL DEFAULT '0' COMMENT '消息展示次数（详情阅读 +1）',
-  `read_deleted` tinyint NOT NULL DEFAULT '1' COMMENT '已读清理标记：阅读/批量已读置 0，管理端按 0 统计已读人数',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删除，1已删除',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `user_code` (`user_code`) USING BTREE,
-  KEY `notice_no` (`notice_no`) USING BTREE
-) ENGINE=InnoDB COMMENT='用户消息记录';
+CREATE TABLE msg_user_record (
+    id           bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    user_code    varchar(31)              DEFAULT NULL                                          COMMENT '用户名',
+    notice_no    varchar(31)              DEFAULT NULL                                          COMMENT '消息编码',
+    read_status  int             NOT NULL DEFAULT '0'                                           COMMENT '阅读状态：0未读',
+    read_time    datetime                 DEFAULT NULL                                          COMMENT '阅读时间（首次阅读写入）',
+    show_times   int             NOT NULL DEFAULT '0'                                           COMMENT '消息展示次数（详情阅读 +1）',
+    read_deleted tinyint         NOT NULL DEFAULT '1'                                           COMMENT '已读清理标记：阅读/批量已读置 0，管理端按 0 统计已读人数',
+    -- 以上是业务字段
+
+    sort         int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark       varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version      int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted      bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_user_code (user_code) USING BTREE,
+    KEY idx_notice_no (notice_no) USING BTREE
+) ENGINE=InnoDB COMMENT = '用户消息记录';
 ```
 
 > `read_deleted` 不在实体中映射，仅由 Mapper XML 直接维护：`updateShowTimes`（详情阅读）与 `markRecodeAsReaded`（批量已读）将其置 0，管理端 `readCount` 按 `read_deleted = 0` 统计；其默认值按未读语义反推，以实际库为准。
@@ -122,22 +137,27 @@ CREATE TABLE `msg_user_record` (
 #### msg_user_settings（用户消息设置，实体 MsgUserSettings）
 
 ```sql
-CREATE TABLE `msg_user_settings` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `user_code` varchar(31) DEFAULT NULL COMMENT '用户名',
-  `notify_event` varchar(4095) DEFAULT NULL COMMENT '事件消息配置(JSON)',
-  `notify_system` varchar(4095) DEFAULT NULL COMMENT '系统消息配置(JSON)',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删除，1已删除',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `user_code` (`user_code`) USING BTREE
-) ENGINE=InnoDB COMMENT='用户消息设置';
+CREATE TABLE msg_user_settings (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    user_code     varchar(31)              DEFAULT NULL                                          COMMENT '用户名',
+    notify_event  varchar(4095)            DEFAULT NULL                                          COMMENT '事件消息配置(JSON)',
+    notify_system varchar(4095)            DEFAULT NULL                                          COMMENT '系统消息配置(JSON)',
+    -- 以上是业务字段
+
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_user_code (user_code) USING BTREE
+) ENGINE=InnoDB COMMENT = '用户消息设置';
 ```
 
 ### 发布机制

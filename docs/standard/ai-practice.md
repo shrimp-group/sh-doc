@@ -225,9 +225,23 @@ flowchart LR
 
 示例格式：
 CREATE TABLE table_name (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
-    field_name VARCHAR(50) NOT NULL UNIQUE COMMENT '字段说明'
-);
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    field_name  varchar(50)     NOT NULL UNIQUE                                                COMMENT '字段说明',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)               DEFAULT 'nobody'                                     COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)               DEFAULT 'nobody'                                     COMMENT '更新人',
+    remark      varchar(255)              DEFAULT NULL                                         COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB COMMENT = '示例表';
 ```
 
 #### API设计
@@ -295,17 +309,28 @@ Epic描述：
 请根据以下数据表生成完整的CRUD代码：
 
 表名：sys_user
-字段：
-CREATE TABLE sys_user (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
-    username VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
-    password VARCHAR(100) NOT NULL COMMENT '密码（加密存储）',
-    email VARCHAR(100) COMMENT '邮箱',
-    phone VARCHAR(20) COMMENT '手机号',
-    status TINYINT DEFAULT 1 COMMENT '状态：1启用 0禁用',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
-);
+字段：CREATE TABLE sys_user (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    username    varchar(50)     NOT NULL UNIQUE                                                COMMENT '用户名',
+    password    varchar(100)    NOT NULL                                                       COMMENT '密码（加密存储）',
+    email       varchar(100)              DEFAULT NULL                                         COMMENT '邮箱',
+    phone       varchar(20)               DEFAULT NULL                                         COMMENT '手机号',
+    status      tinyint                   DEFAULT 1                                            COMMENT '状态：1启用 0禁用',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)               DEFAULT 'nobody'                                     COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)               DEFAULT 'nobody'                                     COMMENT '更新人',
+    remark      varchar(255)              DEFAULT NULL                                         COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB COMMENT = '用户';
 
 请生成：
 1. **UserEntity.java** - 实体类

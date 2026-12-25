@@ -74,29 +74,34 @@ dsApi.refresh("order_db");
 
 ```sql
 CREATE TABLE IF NOT EXISTS ds_source (
-    id             bigint        NOT NULL AUTO_INCREMENT COMMENT '主键',
-    sort           int           DEFAULT 0 COMMENT '排序',
-    ds_code        varchar(64)   NOT NULL COMMENT '数据源编码，路由 key，创建后不可修改',
-    ds_name        varchar(128)  NOT NULL COMMENT '数据源名称',
-    db_type        varchar(32)   DEFAULT 'MYSQL' COMMENT '数据库类型（一期仅 MYSQL）',
-    host           varchar(255)  NOT NULL COMMENT '主机地址',
-    port           int           DEFAULT 3306 COMMENT '端口',
-    database_name  varchar(128)  NOT NULL COMMENT '数据库名',
-    username       varchar(128)  NOT NULL COMMENT '用户名',
-    password       varchar(512)  NOT NULL COMMENT '密码，配置 micro-ds.aes-key 时为 ENC(...) 密文（AES-GCM），未配置则明文',
-    connect_params varchar(2000) DEFAULT '[]' COMMENT '连接参数 JSON 数组 [{"key":"useSSL","value":"false"}]，JDBC URL 实时组装，不落 jdbcUrl',
-    readonly       tinyint       DEFAULT 1 COMMENT '只读标记 1-只读 0-读写',
-    status         tinyint       DEFAULT 1 COMMENT '状态 1-启用 0-停用',
-    create_time    timestamp     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    create_by      varchar(31)   DEFAULT 'nobody' COMMENT '创建人',
-    update_time    timestamp     DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
-    update_by      varchar(31)   DEFAULT 'nobody' COMMENT '更新人',
-    remark         varchar(255)  COMMENT '备注',
-    version        int           DEFAULT 0 COMMENT '乐观锁版本',
-    deleted        bigint        DEFAULT 0 COMMENT '逻辑删除标记',
+    id             bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    ds_code        varchar(64)     NOT NULL                                                       COMMENT '数据源编码，路由 key，创建后不可修改',
+    ds_name        varchar(128)    NOT NULL                                                       COMMENT '数据源名称',
+    db_type        varchar(32)              DEFAULT 'MYSQL'                                       COMMENT '数据库类型（一期仅 MYSQL）',
+    host           varchar(255)    NOT NULL                                                       COMMENT '主机地址',
+    port           int                      DEFAULT 3306                                          COMMENT '端口',
+    database_name  varchar(128)    NOT NULL                                                       COMMENT '数据库名',
+    username       varchar(128)    NOT NULL                                                       COMMENT '用户名',
+    password       varchar(512)    NOT NULL                                                       COMMENT '密码，配置 micro-ds.aes-key 时为 ENC(...) 密文（AES-GCM），未配置则明文',
+    connect_params varchar(2000)            DEFAULT '[]'                                          COMMENT '连接参数 JSON 数组 [{"key":"useSSL","value":"false"}]，JDBC URL 实时组装，不落 jdbcUrl',
+    readonly       tinyint                  DEFAULT 1                                             COMMENT '只读标记 1-只读 0-读写',
+    status         tinyint                  DEFAULT 1                                             COMMENT '状态 1-启用 0-停用',
+    -- 以上是业务字段
+
+    sort           int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by      varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by      varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark         varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version        int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted        bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
     PRIMARY KEY (id),
-    UNIQUE KEY uk_ds_code (ds_code, deleted)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '动态数据源';
+    UNIQUE KEY uq_ds_code_deleted (ds_code, deleted)
+) ENGINE=InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '动态数据源';
 ```
 
 要点：

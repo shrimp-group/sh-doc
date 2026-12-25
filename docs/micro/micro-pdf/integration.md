@@ -24,23 +24,28 @@
 ### 2.1 mdm_pdf_template — PDF 模板表
 
 ```sql
-CREATE TABLE `mdm_pdf_template` (
-  `id`               bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `template_code`    varchar(127) DEFAULT NULL COMMENT '模板编码',
-  `template_name`    varchar(255) NOT NULL COMMENT '模板名称',
-  `template_context` text         NOT NULL COMMENT '模板内容',
-  `mock_data`        text         DEFAULT NULL COMMENT '模拟数据',
-  `sort`             int          DEFAULT 0  COMMENT '排序',
-  `create_time`      datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`        varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`      datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`        varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`           varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`          int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`          varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_template_code` (`template_code`, `deleted`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PDF模板';
+CREATE TABLE mdm_pdf_template (
+    id               bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    template_code    varchar(127)             DEFAULT NULL                                          COMMENT '模板编码',
+    template_name    varchar(255)    NOT NULL                                                       COMMENT '模板名称',
+    template_context text            NOT NULL                                                       COMMENT '模板内容',
+    mock_data        text                     DEFAULT NULL                                          COMMENT '模拟数据',
+    -- 以上是业务字段
+
+    sort             int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time      datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by        varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time      datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by        varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark           varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version          int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted          bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_template_code_deleted (template_code, deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = 'PDF模板';
 ```
 
 说明：

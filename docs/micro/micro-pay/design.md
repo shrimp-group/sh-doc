@@ -55,54 +55,59 @@ micro-pay 的核心设计是「支付模块与订单模块经 SPI 解耦、渠�
 
 ```sql
 CREATE TABLE IF NOT EXISTS pay_order (
-    id                   bigint        NOT NULL AUTO_INCREMENT COMMENT '主键',
-    sort                 int           DEFAULT 0 COMMENT '排序号，越大越往后',
-    tenant_code          varchar(32)   DEFAULT NULL COMMENT '租户编码',
-    user_code            varchar(32)   DEFAULT NULL COMMENT '用户编码',
-    out_trade_no         varchar(64)   DEFAULT NULL COMMENT '支付订单号（orderNo 加重试序号）',
-    order_no             varchar(64)   DEFAULT NULL COMMENT '订单号',
-    total_amount         decimal(12,2) DEFAULT NULL COMMENT '【平台】总金额',
-    discount_amount      decimal(12,2) DEFAULT NULL COMMENT '【平台】优惠金额',
-    payment_amount       decimal(12,2) DEFAULT NULL COMMENT '【平台】支付金额',
-    pay_status           varchar(32)   DEFAULT NULL COMMENT '支付状态：NEW/PAYING/PAYERROR/ORDERNOTEXIST/CLOSED/CANCEL/PAID/REFUNDING/REFUNDED/FINISHED',
-    pay_method           varchar(16)   DEFAULT NULL COMMENT '支付方式：ALI_PAY/WX_PAY/UNION_PAY/MOCK_PAY',
-    pay_flow_no          varchar(64)   DEFAULT NULL COMMENT '支付流水号（第三方交易号）',
-    pay_time             datetime      DEFAULT NULL COMMENT '支付时间',
-    invoice_status       tinyint       DEFAULT NULL COMMENT '开发票状态(-1不可开发票,0未开发票,1已开发票,2已过期)',
-    body                 varchar(128)  DEFAULT NULL COMMENT '商品描述',
-    detail               varchar(512)  DEFAULT NULL COMMENT '商品详情',
-    terminal_type        varchar(16)   DEFAULT NULL COMMENT '终端类型：PC/H5/APP/WX/MINIAPP',
-    appid                varchar(64)   DEFAULT NULL COMMENT '公众号/小程序ID',
-    mch_id               varchar(32)   DEFAULT NULL COMMENT '商户号',
-    device_info          varchar(64)   DEFAULT NULL COMMENT '设备号',
-    nonce_str            varchar(64)   DEFAULT NULL COMMENT '随机字符串',
-    sign                 varchar(128)  DEFAULT NULL COMMENT '签名',
-    sign_type            varchar(32)   DEFAULT NULL COMMENT '签名类型',
-    open_id              varchar(64)   DEFAULT NULL COMMENT '微信openId',
-    trade_type           varchar(16)   DEFAULT NULL COMMENT '交易类型:JSAPI,NATIVE,APP',
-    bank_type            varchar(16)   DEFAULT NULL COMMENT '付款银行',
-    total_fee            decimal(12,2) DEFAULT NULL COMMENT '订单金额',
-    settlement_total_fee decimal(12,2) DEFAULT NULL COMMENT '应结订单金额',
-    fee_type             varchar(8)    DEFAULT NULL COMMENT '货币种类',
-    cash_fee             decimal(12,2) DEFAULT NULL COMMENT '现金支付金额',
-    cash_fee_type        varchar(8)    DEFAULT NULL COMMENT '现金支付货币类型',
-    coupon_fee           decimal(12,2) DEFAULT NULL COMMENT '总代金券金额',
-    coupon_count         int           DEFAULT NULL COMMENT '代金券使用数量',
-    coupon               text          COMMENT '代金券JSON',
-    is_subscribe         tinyint       DEFAULT NULL COMMENT '是否关注公众账号',
-    points               decimal(12,2) DEFAULT 0 COMMENT '本次支付使用的积分数量（支持两位小数）',
-    refunded_amount      decimal(12,2) DEFAULT 0 COMMENT '已退款现金金额累计',
-    create_time          datetime      DEFAULT NULL COMMENT '创建时间',
-    create_by            varchar(32)   DEFAULT NULL COMMENT '创建人code',
-    update_time          datetime      DEFAULT NULL COMMENT '更新时间',
-    update_by            varchar(32)   DEFAULT NULL COMMENT '更新人code',
-    remark               varchar(255)  DEFAULT NULL COMMENT '备注',
-    version              int           DEFAULT NULL COMMENT '数据版本（乐观锁）',
-    deleted              tinyint       NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
+    id                   bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code          varchar(32)              DEFAULT NULL                                          COMMENT '租户编码',
+    user_code            varchar(32)              DEFAULT NULL                                          COMMENT '用户编码',
+    out_trade_no         varchar(64)              DEFAULT NULL                                          COMMENT '支付订单号（orderNo 加重试序号）',
+    order_no             varchar(64)              DEFAULT NULL                                          COMMENT '订单号',
+    total_amount         decimal(12,2)            DEFAULT NULL                                          COMMENT '【平台】总金额',
+    discount_amount      decimal(12,2)            DEFAULT NULL                                          COMMENT '【平台】优惠金额',
+    payment_amount       decimal(12,2)            DEFAULT NULL                                          COMMENT '【平台】支付金额',
+    pay_status           varchar(32)              DEFAULT NULL                                          COMMENT '支付状态：NEW/PAYING/PAYERROR/ORDERNOTEXIST/CLOSED/CANCEL/PAID/REFUNDING/REFUNDED/FINISHED',
+    pay_method           varchar(16)              DEFAULT NULL                                          COMMENT '支付方式：ALI_PAY/WX_PAY/UNION_PAY/MOCK_PAY',
+    pay_flow_no          varchar(64)              DEFAULT NULL                                          COMMENT '支付流水号（第三方交易号）',
+    pay_time             datetime                 DEFAULT NULL                                          COMMENT '支付时间',
+    invoice_status       tinyint                  DEFAULT NULL                                          COMMENT '开发票状态(-1不可开发票,0未开发票,1已开发票,2已过期)',
+    body                 varchar(128)             DEFAULT NULL                                          COMMENT '商品描述',
+    detail               varchar(512)             DEFAULT NULL                                          COMMENT '商品详情',
+    terminal_type        varchar(16)              DEFAULT NULL                                          COMMENT '终端类型：PC/H5/APP/WX/MINIAPP',
+    appid                varchar(64)              DEFAULT NULL                                          COMMENT '公众号/小程序ID',
+    mch_id               varchar(32)              DEFAULT NULL                                          COMMENT '商户号',
+    device_info          varchar(64)              DEFAULT NULL                                          COMMENT '设备号',
+    nonce_str            varchar(64)              DEFAULT NULL                                          COMMENT '随机字符串',
+    sign                 varchar(128)             DEFAULT NULL                                          COMMENT '签名',
+    sign_type            varchar(32)              DEFAULT NULL                                          COMMENT '签名类型',
+    open_id              varchar(64)              DEFAULT NULL                                          COMMENT '微信openId',
+    trade_type           varchar(16)              DEFAULT NULL                                          COMMENT '交易类型:JSAPI,NATIVE,APP',
+    bank_type            varchar(16)              DEFAULT NULL                                          COMMENT '付款银行',
+    total_fee            decimal(12,2)            DEFAULT NULL                                          COMMENT '订单金额',
+    settlement_total_fee decimal(12,2)            DEFAULT NULL                                          COMMENT '应结订单金额',
+    fee_type             varchar(8)               DEFAULT NULL                                          COMMENT '货币种类',
+    cash_fee             decimal(12,2)            DEFAULT NULL                                          COMMENT '现金支付金额',
+    cash_fee_type        varchar(8)               DEFAULT NULL                                          COMMENT '现金支付货币类型',
+    coupon_fee           decimal(12,2)            DEFAULT NULL                                          COMMENT '总代金券金额',
+    coupon_count         int                      DEFAULT NULL                                          COMMENT '代金券使用数量',
+    coupon               text                                                                           COMMENT '代金券JSON',
+    is_subscribe         tinyint                  DEFAULT NULL                                          COMMENT '是否关注公众账号',
+    points               decimal(12,2)            DEFAULT 0                                             COMMENT '本次支付使用的积分数量（支持两位小数）',
+    refunded_amount      decimal(12,2)            DEFAULT 0                                             COMMENT '已退款现金金额累计',
+    -- 以上是业务字段
+
+    sort                 int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time          datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by            varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time          datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by            varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark               varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version              int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted              bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
     PRIMARY KEY (id),
     KEY idx_order_no (order_no),
     KEY idx_out_trade_no (out_trade_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付-订单';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '支付-订单';
 ```
 
 `out_trade_no` 无唯一约束：同一 `order_no` 允许多条历史支付单，唯一性由 `ShopOrderService` 的生成逻辑（`orderNo-重试序号`）保证。
@@ -111,57 +116,67 @@ CREATE TABLE IF NOT EXISTS pay_order (
 
 ```sql
 CREATE TABLE IF NOT EXISTS pay_wxpay_config (
-    id                 bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-    sort               int          DEFAULT 0 COMMENT '排序号，越大越往后',
-    tenant_code        varchar(32)  DEFAULT NULL COMMENT '租户编码',
-    app_id             varchar(64)  DEFAULT NULL COMMENT 'AppId',
-    mch_id             varchar(32)  DEFAULT NULL COMMENT '支付商户号',
-    mch_v3_key         varchar(128) DEFAULT NULL COMMENT '支付商户密钥V3',
-    apiclient_key      text         COMMENT '商户API证书Key（pem 内容）',
-    apiclient_cert     text         COMMENT '商户API证书Cert（pem 内容）',
-    mch_cert_serial_no varchar(64)  DEFAULT NULL COMMENT '商户API证书序列号',
-    notify_url         varchar(255) DEFAULT NULL COMMENT '服务器异步通知路径',
-    return_url         varchar(255) DEFAULT NULL COMMENT '页面跳转同步通知页面路径',
-    refund_notify_url  varchar(255) DEFAULT NULL COMMENT '退款回调地址',
-    verify_sign        varchar(64)  DEFAULT NULL COMMENT '微信域名验证签名',
-    create_time        datetime     DEFAULT NULL COMMENT '创建时间',
-    create_by          varchar(32)  DEFAULT NULL COMMENT '创建人code',
-    update_time        datetime     DEFAULT NULL COMMENT '更新时间',
-    update_by          varchar(32)  DEFAULT NULL COMMENT '更新人code',
-    remark             varchar(255) DEFAULT NULL COMMENT '备注',
-    version            int          DEFAULT NULL COMMENT '数据版本（乐观锁）',
-    deleted            tinyint      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
+    id                 bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code        varchar(32)              DEFAULT NULL                                          COMMENT '租户编码',
+    app_id             varchar(64)              DEFAULT NULL                                          COMMENT 'AppId',
+    mch_id             varchar(32)              DEFAULT NULL                                          COMMENT '支付商户号',
+    mch_v3_key         varchar(128)             DEFAULT NULL                                          COMMENT '支付商户密钥V3',
+    apiclient_key      text                                                                           COMMENT '商户API证书Key（pem 内容）',
+    apiclient_cert     text                                                                           COMMENT '商户API证书Cert（pem 内容）',
+    mch_cert_serial_no varchar(64)              DEFAULT NULL                                          COMMENT '商户API证书序列号',
+    notify_url         varchar(255)             DEFAULT NULL                                          COMMENT '服务器异步通知路径',
+    return_url         varchar(255)             DEFAULT NULL                                          COMMENT '页面跳转同步通知页面路径',
+    refund_notify_url  varchar(255)             DEFAULT NULL                                          COMMENT '退款回调地址',
+    verify_sign        varchar(64)              DEFAULT NULL                                          COMMENT '微信域名验证签名',
+    -- 以上是业务字段
+
+    sort               int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time        datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by          varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time        datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by          varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark             varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version            int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted            bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
     PRIMARY KEY (id),
     KEY idx_tenant_code (tenant_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付-微信支付配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '支付-微信支付配置';
 ```
 
 #### pay_alipay_config（支付-支付宝配置，实体 PayAlipayConfig）
 
 ```sql
 CREATE TABLE IF NOT EXISTS pay_alipay_config (
-    id                   bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-    sort                 int          DEFAULT 0 COMMENT '排序号，越大越往后',
-    tenant_code          varchar(32)  DEFAULT NULL COMMENT '租户编码',
-    app_id               varchar(64)  DEFAULT NULL COMMENT '应用ID',
-    merchant_private_key text         COMMENT '商户私钥',
-    alipay_public_key    text         COMMENT '支付宝公钥',
-    app_public_key       text         COMMENT '应用公钥',
-    notify_url           varchar(255) DEFAULT NULL COMMENT '服务器异步通知路径',
-    return_url           varchar(255) DEFAULT NULL COMMENT '页面跳转同步通知页面路径',
-    sign_type            varchar(16)  DEFAULT NULL COMMENT '签名方式，默认 RSA2',
-    charset              varchar(16)  DEFAULT NULL COMMENT '字符编码格式，默认 UTF-8',
-    is_prod              tinyint      DEFAULT NULL COMMENT '是否为生产环境：1 正式网关，0 沙箱网关',
-    create_time          datetime     DEFAULT NULL COMMENT '创建时间',
-    create_by            varchar(32)  DEFAULT NULL COMMENT '创建人code',
-    update_time          datetime     DEFAULT NULL COMMENT '更新时间',
-    update_by            varchar(32)  DEFAULT NULL COMMENT '更新人code',
-    remark               varchar(255) DEFAULT NULL COMMENT '备注',
-    version              int          DEFAULT NULL COMMENT '数据版本（乐观锁）',
-    deleted              tinyint      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
+    id                   bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code          varchar(32)              DEFAULT NULL                                          COMMENT '租户编码',
+    app_id               varchar(64)              DEFAULT NULL                                          COMMENT '应用ID',
+    merchant_private_key text                                                                           COMMENT '商户私钥',
+    alipay_public_key    text                                                                           COMMENT '支付宝公钥',
+    app_public_key       text                                                                           COMMENT '应用公钥',
+    notify_url           varchar(255)             DEFAULT NULL                                          COMMENT '服务器异步通知路径',
+    return_url           varchar(255)             DEFAULT NULL                                          COMMENT '页面跳转同步通知页面路径',
+    sign_type            varchar(16)              DEFAULT NULL                                          COMMENT '签名方式，默认 RSA2',
+    charset              varchar(16)              DEFAULT NULL                                          COMMENT '字符编码格式，默认 UTF-8',
+    is_prod              tinyint                  DEFAULT NULL                                          COMMENT '是否为生产环境：1 正式网关，0 沙箱网关',
+    -- 以上是业务字段
+
+    sort                 int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time          datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by            varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time          datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by            varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark               varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version              int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted              bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
     PRIMARY KEY (id),
     KEY idx_tenant_code (tenant_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付-支付宝配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '支付-支付宝配置';
 ```
 
 ### 核心流程

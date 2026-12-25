@@ -25,54 +25,64 @@ Micro-Fun 是函数管理微服务模块，提供动态函数定义和执行功�
 包含 `fun_category`（函数分类）、`fun_function`（函数体）两张表。
 
 ```sql
-CREATE TABLE `fun_category` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `pcode` varchar(31) NOT NULL DEFAULT '' COMMENT '父类Code,0为顶级',
-  `category_code` varchar(31) NOT NULL DEFAULT '' COMMENT '分类编码',
-  `category_name` varchar(63) NOT NULL DEFAULT '' COMMENT '分类名称',
-  `description` varchar(255) NOT NULL DEFAULT '' COMMENT '描述',
-  `visible` int DEFAULT '1' COMMENT '可见1/0',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `status` bigint unsigned NOT NULL DEFAULT '1' COMMENT 'status',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `pcode` (`pcode`) USING BTREE,
-  KEY `category_code` (`category_code`) USING BTREE
-) ENGINE=InnoDB COMMENT='函数-分类';
+CREATE TABLE fun_category (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
 
-CREATE TABLE `fun_function` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
-  `category_code` varchar(31) NOT NULL DEFAULT '' COMMENT '分类编码',
-  `fun_code` varchar(31) CHARACTER SET utf8mb4 NOT NULL DEFAULT '' COMMENT '函数编码',
-  `fun_name` varchar(31) CHARACTER SET utf8mb4 NOT NULL DEFAULT '' COMMENT '函数名称',
-  `fun_params` varchar(255) NOT NULL DEFAULT '' COMMENT '参数列表',
-  `fun_language` varchar(31) NOT NULL DEFAULT '' COMMENT '函数语言',
-  `fun_body` longtext NOT NULL COMMENT '函数体',
-  `fun_return` varchar(31) NOT NULL COMMENT '返回类型',
-  `fun_desc` text COMMENT '函数说明',
-  `fun_mock_data` varchar(255) DEFAULT '' COMMENT '模拟数据',
-  `visible` int NOT NULL DEFAULT '1' COMMENT '可见1/0',
-  `default_flag` int NOT NULL DEFAULT '1' COMMENT '内置',
-  `sort` int NOT NULL DEFAULT '0' COMMENT '排序',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by` varchar(31) DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by` varchar(31) DEFAULT NULL COMMENT '更新人',
-  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `version` int NOT NULL DEFAULT '0' COMMENT '版本号',
-  `status` bigint unsigned NOT NULL DEFAULT '1' COMMENT 'status',
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `fun_code` (`fun_code`) USING BTREE,
-  KEY `fun_name` (`fun_name`)
-) ENGINE=InnoDB COMMENT='函数-函数体';
+    -- 以下是业务字段
+    pcode         varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '父类Code,0为顶级',
+    category_code varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '分类编码',
+    category_name varchar(63)     NOT NULL DEFAULT ''                                            COMMENT '分类名称',
+    description   varchar(255)    NOT NULL DEFAULT ''                                            COMMENT '描述',
+    visible       int                      DEFAULT '1'                                           COMMENT '可见1/0',
+    -- 以上是业务字段
+
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_pcode (pcode) USING BTREE,
+    KEY idx_category_code (category_code) USING BTREE
+) ENGINE=InnoDB COMMENT = '函数-分类';
+
+CREATE TABLE fun_function (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    category_code varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '分类编码',
+    fun_code      varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '函数编码',
+    fun_name      varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '函数名称',
+    fun_params    varchar(255)    NOT NULL DEFAULT ''                                            COMMENT '参数列表',
+    fun_language  varchar(31)     NOT NULL DEFAULT ''                                            COMMENT '函数语言',
+    fun_body      longtext        NOT NULL                                                       COMMENT '函数体',
+    fun_return    varchar(31)     NOT NULL                                                       COMMENT '返回类型',
+    fun_desc      text                                                                           COMMENT '函数说明',
+    fun_mock_data varchar(255)             DEFAULT ''                                            COMMENT '模拟数据',
+    visible       int             NOT NULL DEFAULT '1'                                           COMMENT '可见1/0',
+    default_flag  int             NOT NULL DEFAULT '1'                                           COMMENT '内置',
+    -- 以上是业务字段
+
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id) USING BTREE,
+    KEY idx_fun_code (fun_code) USING BTREE,
+    KEY idx_fun_name (fun_name)
+) ENGINE=InnoDB COMMENT = '函数-函数体';
 ```
 
-> 注：原 SQL 用 `status`（默认 1，删除时填充时间戳）承担软删标记，与数据库规范 `deleted` 语义一致但命名不同，且未含 `deleted` 字段；`pcode` 与规范推荐的 `parent_code` 命名不一致，均按原文保留。
+> 注：原 SQL 用 `status`（默认 1，删除时填充时间戳）承担软删标记，现已规范为 `deleted`；`pcode` 与规范推荐的 `parent_code` 命名不一致，按原文保留。
 
 ## 支持的函数语言
 

@@ -49,23 +49,28 @@ String seq2 = seqApi.genSequence("ORDER", 6, "订单号");
 ### 3.1 mdm_sequence — 序列生成表
 
 ```sql
-CREATE TABLE `mdm_sequence` (
-  `id`          bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `seq_name`    varchar(127) DEFAULT NULL COMMENT '名称',
-  `prefix`      varchar(63)  DEFAULT NULL COMMENT '前缀',
-  `sequence`    int          DEFAULT 0  COMMENT '当前序列',
-  `code_length` int          DEFAULT 4  COMMENT '序列长度(不计前缀长度)',
-  `sort`        int          DEFAULT 0  COMMENT '排序',
-  `create_time` datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`   varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time` datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`   varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`      varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`     int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`     varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  KEY `idx_prefix` (`prefix`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='序列生成';
+CREATE TABLE mdm_sequence (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    seq_name    varchar(127)             DEFAULT NULL                                          COMMENT '名称',
+    prefix      varchar(63)              DEFAULT NULL                                          COMMENT '前缀',
+    sequence    int                      DEFAULT 0                                             COMMENT '当前序列',
+    code_length int                      DEFAULT 4                                             COMMENT '序列长度(不计前缀长度)',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_prefix (prefix)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '序列生成';
 ```
 
 **字段说明**：

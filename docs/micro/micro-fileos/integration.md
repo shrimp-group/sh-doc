@@ -20,124 +20,144 @@
 ### 2.1 mdm_fileos_bucket — Bucket 配置表
 
 ```sql
-CREATE TABLE `mdm_fileos_bucket` (
-  `id`              bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`     varchar(63)  DEFAULT NULL COMMENT '租户编码',
-  `bucket_name`     varchar(127) NOT NULL COMMENT 'Bucket名称',
-  `oss_sp`          varchar(31)  NOT NULL COMMENT 'OSS服务商(ALI_OSS/AWS_S3/S3_COMPATIBLE)',
-  `endpoint_inner`  varchar(255) DEFAULT NULL COMMENT '内网Endpoint',
-  `endpoint_outer`  varchar(255) DEFAULT NULL COMMENT '外网Endpoint',
-  `region`          varchar(63)  DEFAULT NULL COMMENT '区域',
-  `access_key`      varchar(255) NOT NULL COMMENT 'Access Key',
-  `secret_key`      varchar(255) NOT NULL COMMENT 'Secret Key',
-  `default_flag`    int          DEFAULT 0  COMMENT '默认标识(1=默认Bucket)',
-  `sort`            int          DEFAULT 0  COMMENT '排序',
-  `create_time`     datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`       varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`     datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`       varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`          varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`         int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`         varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_bucket_name` (`bucket_name`, `tenant_code`, `deleted`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件存储Bucket配置';
+CREATE TABLE mdm_fileos_bucket (
+    id             bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code    varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    bucket_name    varchar(127)    NOT NULL                                                       COMMENT 'Bucket名称',
+    oss_sp         varchar(31)     NOT NULL                                                       COMMENT 'OSS服务商(ALI_OSS/AWS_S3/S3_COMPATIBLE)',
+    endpoint_inner varchar(255)             DEFAULT NULL                                          COMMENT '内网Endpoint',
+    endpoint_outer varchar(255)             DEFAULT NULL                                          COMMENT '外网Endpoint',
+    region         varchar(63)              DEFAULT NULL                                          COMMENT '区域',
+    access_key     varchar(255)    NOT NULL                                                       COMMENT 'Access Key',
+    secret_key     varchar(255)    NOT NULL                                                       COMMENT 'Secret Key',
+    default_flag   int                      DEFAULT 0                                             COMMENT '默认标识(1=默认Bucket)',
+    -- 以上是业务字段
+
+    sort           int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by      varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by      varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark         varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version        int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted        bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_bucket_name_tenant_code_deleted (bucket_name, tenant_code, deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '文件存储Bucket配置';
 ```
 
 ### 2.2 mdm_fileos_record — 文件记录表
 
 ```sql
-CREATE TABLE `mdm_fileos_record` (
-  `id`             bigint        NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`    varchar(63)   DEFAULT NULL COMMENT '租户编码',
-  `file_id`        varchar(511)  NOT NULL COMMENT '文件存储路径',
-  `file_name`      varchar(255)  DEFAULT NULL COMMENT '原始文件名',
-  `file_type`      varchar(31)   DEFAULT NULL COMMENT '文件扩展名',
-  `file_size`      bigint        DEFAULT NULL COMMENT '文件大小(字节)',
-  `file_hash`      varchar(127)  DEFAULT NULL COMMENT '文件Hash',
-  `content_type`   varchar(127)  DEFAULT NULL COMMENT 'MIME类型',
-  `category`       varchar(63)   DEFAULT NULL COMMENT '业务分类',
-  `dir_path`       varchar(511)  DEFAULT NULL COMMENT '所属目录路径',
-  `is_public`      int           DEFAULT 0  COMMENT '是否公共读(0=私有,1=公开)',
-  `oss_sp`         varchar(31)   DEFAULT NULL COMMENT 'OSS服务商',
-  `bucket_name`    varchar(127)  DEFAULT NULL COMMENT '所属Bucket',
-  `upload_type`    varchar(31)   DEFAULT NULL COMMENT '上传方式(SIMPLE/MULTIPART/PRESIGN)',
-  `upload_id`      varchar(127)  DEFAULT NULL COMMENT '分片上传ID',
-  `upload_status`  varchar(31)   DEFAULT NULL COMMENT '上传状态(UPLOADING/COMPLETED/ABORTED)',
-  `image_process`  varchar(1023) DEFAULT NULL COMMENT '图片处理参数(JSON)',
-  `sort`           int           DEFAULT 0  COMMENT '排序',
-  `create_time`    datetime      DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`      varchar(31)   DEFAULT NULL COMMENT '创建人',
-  `update_time`    datetime      DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`      varchar(31)   DEFAULT NULL COMMENT '更新人',
-  `remark`         varchar(255)  DEFAULT NULL COMMENT '备注',
-  `version`        int           DEFAULT 0  COMMENT '乐观锁',
-  `deleted`        varchar(24)   DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  KEY `idx_file_id` (`file_id`(255)),
-  KEY `idx_category` (`category`),
-  KEY `idx_file_hash` (`file_hash`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件存储记录';
+CREATE TABLE mdm_fileos_record (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code   varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    file_id       varchar(511)    NOT NULL                                                       COMMENT '文件存储路径',
+    file_name     varchar(255)             DEFAULT NULL                                          COMMENT '原始文件名',
+    file_type     varchar(31)              DEFAULT NULL                                          COMMENT '文件扩展名',
+    file_size     bigint                   DEFAULT NULL                                          COMMENT '文件大小(字节)',
+    file_hash     varchar(127)             DEFAULT NULL                                          COMMENT '文件Hash',
+    content_type  varchar(127)             DEFAULT NULL                                          COMMENT 'MIME类型',
+    category      varchar(63)              DEFAULT NULL                                          COMMENT '业务分类',
+    dir_path      varchar(511)             DEFAULT NULL                                          COMMENT '所属目录路径',
+    is_public     int                      DEFAULT 0                                             COMMENT '是否公共读(0=私有,1=公开)',
+    oss_sp        varchar(31)              DEFAULT NULL                                          COMMENT 'OSS服务商',
+    bucket_name   varchar(127)             DEFAULT NULL                                          COMMENT '所属Bucket',
+    upload_type   varchar(31)              DEFAULT NULL                                          COMMENT '上传方式(SIMPLE/MULTIPART/PRESIGN)',
+    upload_id     varchar(127)             DEFAULT NULL                                          COMMENT '分片上传ID',
+    upload_status varchar(31)              DEFAULT NULL                                          COMMENT '上传状态(UPLOADING/COMPLETED/ABORTED)',
+    image_process varchar(1023)            DEFAULT NULL                                          COMMENT '图片处理参数(JSON)',
+    -- 以上是业务字段
+
+    sort          int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by     varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark        varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version       int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted       bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_file_id (file_id(255)),
+    KEY idx_category (category),
+    KEY idx_file_hash (file_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '文件存储记录';
 ```
 
 ### 2.3 mdm_fileos_directory — 目录表
 
 ```sql
-CREATE TABLE `mdm_fileos_directory` (
-  `id`           bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`  varchar(63)  DEFAULT NULL COMMENT '租户编码',
-  `bucket_name`  varchar(127) DEFAULT NULL COMMENT '所属Bucket',
-  `dir_path`     varchar(511) NOT NULL COMMENT '目录完整路径',
-  `dir_name`     varchar(127) DEFAULT NULL COMMENT '目录名',
-  `parent_path`  varchar(511) DEFAULT NULL COMMENT '父目录路径',
-  `dir_level`    int          DEFAULT NULL COMMENT '目录层级',
-  `file_count`   bigint       DEFAULT 0  COMMENT '文件数量',
-  `total_size`   bigint       DEFAULT 0  COMMENT '文件总大小(字节)',
-  `sort`         int          DEFAULT 0  COMMENT '排序',
-  `create_time`  datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`    varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`  datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`    varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`       varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`      int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`      varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_tenant_bucket_dirpath` (`tenant_code`, `bucket_name`, `dir_path`(255)),
-  KEY `idx_parent_path` (`parent_path`(255))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件目录';
+CREATE TABLE mdm_fileos_directory (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    bucket_name varchar(127)             DEFAULT NULL                                          COMMENT '所属Bucket',
+    dir_path    varchar(511)    NOT NULL                                                       COMMENT '目录完整路径',
+    dir_name    varchar(127)             DEFAULT NULL                                          COMMENT '目录名',
+    parent_path varchar(511)             DEFAULT NULL                                          COMMENT '父目录路径',
+    dir_level   int                      DEFAULT NULL                                          COMMENT '目录层级',
+    file_count  bigint                   DEFAULT 0                                             COMMENT '文件数量',
+    total_size  bigint                   DEFAULT 0                                             COMMENT '文件总大小(字节)',
+    -- 以上是业务字段
+
+    sort        int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by   varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark      varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version     int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted     bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_tenant_code_bucket_name_dir_path (tenant_code, bucket_name, dir_path(255)),
+    KEY idx_parent_path (parent_path(255))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '文件目录';
 ```
 
 ### 2.4 mdm_fileos_multipart — 分片上传记录表
 
 ```sql
-CREATE TABLE `mdm_fileos_multipart` (
-  `id`              bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`     varchar(63)  DEFAULT NULL COMMENT '租户编码',
-  `upload_id`       varchar(127) NOT NULL COMMENT '分片上传ID',
-  `file_id`         varchar(511) NOT NULL COMMENT '文件存储路径',
-  `file_name`       varchar(255) DEFAULT NULL COMMENT '原始文件名',
-  `file_size`       bigint       DEFAULT NULL COMMENT '文件大小(字节)',
-  `content_type`    varchar(127) DEFAULT NULL COMMENT 'MIME类型',
-  `category`        varchar(63)  DEFAULT NULL COMMENT '业务分类',
-  `is_public`       int          DEFAULT 0  COMMENT '是否公共读',
-  `oss_sp`          varchar(31)  DEFAULT NULL COMMENT 'OSS服务商',
-  `bucket_name`     varchar(127) DEFAULT NULL COMMENT '所属Bucket',
-  `part_count`      int          DEFAULT NULL COMMENT '分片总数',
-  `completed_parts` text         DEFAULT NULL COMMENT '已完成分片信息(JSON)',
-  `status`          varchar(31)  DEFAULT 'UPLOADING' COMMENT '状态(UPLOADING/COMPLETED/ABORTED)',
-  `expire_time`     datetime     DEFAULT NULL COMMENT '过期时间',
-  `sort`            int          DEFAULT 0  COMMENT '排序',
-  `create_time`     datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`       varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`     datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`       varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`          varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`         int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`         varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  KEY `idx_upload_id` (`upload_id`),
-  KEY `idx_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='分片上传记录';
+CREATE TABLE mdm_fileos_multipart (
+    id              bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code     varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    upload_id       varchar(127)    NOT NULL                                                       COMMENT '分片上传ID',
+    file_id         varchar(511)    NOT NULL                                                       COMMENT '文件存储路径',
+    file_name       varchar(255)             DEFAULT NULL                                          COMMENT '原始文件名',
+    file_size       bigint                   DEFAULT NULL                                          COMMENT '文件大小(字节)',
+    content_type    varchar(127)             DEFAULT NULL                                          COMMENT 'MIME类型',
+    category        varchar(63)              DEFAULT NULL                                          COMMENT '业务分类',
+    is_public       int                      DEFAULT 0                                             COMMENT '是否公共读',
+    oss_sp          varchar(31)              DEFAULT NULL                                          COMMENT 'OSS服务商',
+    bucket_name     varchar(127)             DEFAULT NULL                                          COMMENT '所属Bucket',
+    part_count      int                      DEFAULT NULL                                          COMMENT '分片总数',
+    completed_parts text                     DEFAULT NULL                                          COMMENT '已完成分片信息(JSON)',
+    status          varchar(31)              DEFAULT 'UPLOADING'                                   COMMENT '状态(UPLOADING/COMPLETED/ABORTED)',
+    expire_time     datetime                 DEFAULT NULL                                          COMMENT '过期时间',
+    -- 以上是业务字段
+
+    sort            int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by       varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by       varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark          varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version         int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted         bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_upload_id (upload_id),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '分片上传记录';
 ```
 
 ---

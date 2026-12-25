@@ -26,31 +26,36 @@
 ### 2.1 mdm_change_log — 数据变更审计记录表
 
 ```sql
-CREATE TABLE `mdm_change_log` (
-  `id`            bigint       NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`   varchar(63)  DEFAULT NULL COMMENT '租户编码',
-  `batch_no`      varchar(127) DEFAULT NULL COMMENT '批次号(一次操作同一批次, RedisIdGenerator 生成, audit_ 前缀)',
-  `table_name`    varchar(127) DEFAULT NULL COMMENT '表名(实体类名转下划线)',
-  `data_id`       bigint       DEFAULT NULL COMMENT '数据ID',
-  `data_version`  int          DEFAULT NULL COMMENT '数据版本',
-  `operate_type`  varchar(31)  DEFAULT NULL COMMENT '操作类型(INSERT/UPDATE/DELETE)',
-  `data_from`     longtext     DEFAULT NULL COMMENT '原数据(JSON)',
-  `data_to`       longtext     DEFAULT NULL COMMENT '目标数据(JSON)',
-  `sort`          int          DEFAULT 0  COMMENT '排序',
-  `create_time`   datetime     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`     varchar(31)  DEFAULT NULL COMMENT '创建人',
-  `update_time`   datetime     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`     varchar(31)  DEFAULT NULL COMMENT '更新人',
-  `remark`        varchar(255) DEFAULT NULL COMMENT '备注',
-  `version`       int          DEFAULT 0  COMMENT '乐观锁',
-  `deleted`       varchar(24)  DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  KEY `idx_batch_no` (`batch_no`),
-  KEY `idx_table_name` (`table_name`),
-  KEY `idx_data_id` (`data_id`),
-  KEY `idx_operate_type` (`operate_type`),
-  KEY `idx_create_time` (`create_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据变更审计记录';
+CREATE TABLE mdm_change_log (
+    id           bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code  varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    batch_no     varchar(127)             DEFAULT NULL                                          COMMENT '批次号(一次操作同一批次, RedisIdGenerator 生成, audit_ 前缀)',
+    table_name   varchar(127)             DEFAULT NULL                                          COMMENT '表名(实体类名转下划线)',
+    data_id      bigint                   DEFAULT NULL                                          COMMENT '数据ID',
+    data_version int                      DEFAULT NULL                                          COMMENT '数据版本',
+    operate_type varchar(31)              DEFAULT NULL                                          COMMENT '操作类型(INSERT/UPDATE/DELETE)',
+    data_from    longtext                 DEFAULT NULL                                          COMMENT '原数据(JSON)',
+    data_to      longtext                 DEFAULT NULL                                          COMMENT '目标数据(JSON)',
+    -- 以上是业务字段
+
+    sort         int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by    varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark       varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version      int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted      bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    KEY idx_batch_no (batch_no),
+    KEY idx_table_name (table_name),
+    KEY idx_data_id (data_id),
+    KEY idx_operate_type (operate_type),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '数据变更审计记录';
 ```
 
 **字段说明**：

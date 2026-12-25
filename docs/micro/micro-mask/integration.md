@@ -34,30 +34,35 @@ micro-mask 是响应拦截式数据脱敏微服务。主应用引入后，通过
 ### 2.1 mdm_mask_rule — 脱敏规则表
 
 ```sql
-CREATE TABLE `mdm_mask_rule` (
-  `id`                bigint        NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_code`       varchar(63)   DEFAULT NULL COMMENT '租户编码',
-  `mask_rule_code`    varchar(127)  DEFAULT NULL COMMENT '脱敏规则编码(为空时自动生成)',
-  `mask_rule_name`    varchar(127)  NOT NULL COMMENT '脱敏规则名称',
-  `request_method`    varchar(31)   NOT NULL COMMENT '请求方法(GET/POST/PUT/DELETE)',
-  `request_uri`       varchar(255)  NOT NULL COMMENT '请求路径,支持AntPathMatcher',
-  `mask_json_path`    varchar(255)  NOT NULL COMMENT '脱敏数据路径(JSONPath)',
-  `mask_rule_regular` varchar(511)  DEFAULT NULL COMMENT '脱敏正则',
-  `mask_rule_script`  varchar(1023) DEFAULT NULL COMMENT '脱敏函数(JS脚本)',
-  `enable_flag`       int           DEFAULT 1  COMMENT '可用状态(1=启用,0=停用)',
-  `mock_value`        varchar(511)  DEFAULT NULL COMMENT '示例值',
-  `sort`              int           DEFAULT 0  COMMENT '排序',
-  `create_time`       datetime      DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `create_by`         varchar(31)   DEFAULT NULL COMMENT '创建人',
-  `update_time`       datetime      DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `update_by`         varchar(31)   DEFAULT NULL COMMENT '更新人',
-  `remark`            varchar(255)  DEFAULT NULL COMMENT '备注',
-  `version`           int           DEFAULT 0  COMMENT '乐观锁',
-  `deleted`           varchar(24)   DEFAULT '0' COMMENT '逻辑删除(0=未删除)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_mask_rule_code` (`mask_rule_code`, `tenant_code`, `deleted`),
-  KEY `idx_enable_flag` (`enable_flag`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='脱敏规则';
+CREATE TABLE mdm_mask_rule (
+    id                bigint unsigned NOT NULL AUTO_INCREMENT                                        COMMENT 'ID',
+
+    -- 以下是业务字段
+    tenant_code       varchar(63)              DEFAULT NULL                                          COMMENT '租户编码',
+    mask_rule_code    varchar(127)             DEFAULT NULL                                          COMMENT '脱敏规则编码(为空时自动生成)',
+    mask_rule_name    varchar(127)    NOT NULL                                                       COMMENT '脱敏规则名称',
+    request_method    varchar(31)     NOT NULL                                                       COMMENT '请求方法(GET/POST/PUT/DELETE)',
+    request_uri       varchar(255)    NOT NULL                                                       COMMENT '请求路径,支持AntPathMatcher',
+    mask_json_path    varchar(255)    NOT NULL                                                       COMMENT '脱敏数据路径(JSONPath)',
+    mask_rule_regular varchar(511)             DEFAULT NULL                                          COMMENT '脱敏正则',
+    mask_rule_script  varchar(1023)            DEFAULT NULL                                          COMMENT '脱敏函数(JS脚本)',
+    enable_flag       int                      DEFAULT 1                                             COMMENT '可用状态(1=启用,0=停用)',
+    mock_value        varchar(511)             DEFAULT NULL                                          COMMENT '示例值',
+    -- 以上是业务字段
+
+    sort              int             NOT NULL DEFAULT '0'                                           COMMENT '排序',
+    create_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
+    create_by         varchar(31)              DEFAULT 'nobody'                                      COMMENT '创建人',
+    update_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    update_by         varchar(31)              DEFAULT 'nobody'                                      COMMENT '更新人',
+    remark            varchar(255)             DEFAULT NULL                                          COMMENT '备注',
+    version           int             NOT NULL DEFAULT '0'                                           COMMENT '版本号',
+    deleted           bigint unsigned NOT NULL DEFAULT '0'                                           COMMENT '软删除标记',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_mask_rule_code_tenant_code_deleted (mask_rule_code, tenant_code, deleted),
+    KEY idx_enable_flag (enable_flag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT = '脱敏规则';
 ```
 
 **字段说明**：
